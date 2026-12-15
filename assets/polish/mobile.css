@@ -1,0 +1,240 @@
+/* Mobile presentation pass. Keep original layout, touch handling, tutorial rings and state timing. */
+:root { --dd-gold: #e8c06a; --dd-ink: #211a2d; }
+.dd-hud { box-shadow: inset 0 1px 0 rgba(246,221,173,.13), 0 2px 0 rgba(11,8,19,.48); }
+.dd-hud h1 { margin: 0; }
+.dd-hud button { min-height: 30px; }
+.dd-stage { isolation: isolate; box-shadow: inset 0 0 0 1px rgba(232,192,106,.12), 0 2px 0 rgba(11,8,19,.55); }
+.dd-stage > img { image-rendering: auto; }
+.dd-contact-shadow { flex-shrink: 0; background: url("contact-shadow.svg") center / 100% 100% no-repeat; pointer-events: none; }
+.dd-hp { box-shadow: 0 1px 0 rgba(0,0,0,.35); }
+.dd-hp > div:nth-child(2) { box-shadow: inset 0 1px 0 rgba(255,255,255,.2); }
+.dd-hp > span { font-variant-numeric: tabular-nums; }
+.dd-board { box-shadow: inset 0 0 0 1px rgba(232,192,106,.10), 0 3px 0 rgba(8,6,14,.35); }
+.dd-drop-mark { position: absolute; width: 57%; height: 57%; left: 21.5%; top: 21.5%; object-fit: contain; pointer-events: none; }
+.dd-drop[data-drop-state="idle"]::after { content: ""; position:absolute; inset:3px 3px auto; height:23%; border-radius:8px 8px 4px 4px; background:rgba(255,255,255,.12); pointer-events:none; }
+.dd-action[data-action-state="selected"]::after { content:""; position:absolute; inset:3px; border:1px solid rgba(255,240,203,.44); border-radius:11px 3px 11px 3px; pointer-events:none; }
+.dd-action > span { font-variant-numeric: tabular-nums; }
+.dd-start { min-height:58px; }
+button:focus-visible:not([data-idx]) { outline:2px solid var(--dd-gold); outline-offset:3px; }
+@media (prefers-reduced-motion:reduce) {
+  /* Only decorative loops; gameplay animations and timed transitions remain unchanged. */
+  .sp-idle-a:not(.sp-charge),.sp-idle-b:not(.sp-charge),.sp-idle-f:not(.sp-charge),.title-glow { animation:none; }
+  img[alt="ドロップダンジョン"] { animation:none !important; }
+}
+
+/* Battle animation polish: contact frames follow the existing 160/200 ms
+   combat callbacks. No changes to gameplay timers or sprite remounting. */
+@keyframes ddHeroStrike {
+  0% { transform:translateX(0) rotate(0); animation-timing-function:cubic-bezier(.2,.65,.5,1); }
+  13% { transform:translateX(-5px) rotate(-2deg); animation-timing-function:cubic-bezier(.55,.03,.85,.45); }
+  29% { transform:translateX(30px) rotate(4deg); animation-timing-function:ease-out; }
+  39% { transform:translateX(27px) rotate(3deg); animation-timing-function:cubic-bezier(.2,.7,.35,1); }
+  78% { transform:translateX(-2px) rotate(-.5deg); animation-timing-function:ease-out; }
+  100% { transform:translateX(0) rotate(0); }
+}
+@keyframes ddEnemyStrike {
+  0% { transform:translateX(0) rotate(0); animation-timing-function:ease-out; }
+  17% { transform:translateX(4px) rotate(2deg); animation-timing-function:cubic-bezier(.55,.03,.85,.45); }
+  36% { transform:translateX(-28px) rotate(-4deg); animation-timing-function:ease-out; }
+  45% { transform:translateX(-25px) rotate(-3deg); animation-timing-function:cubic-bezier(.2,.7,.35,1); }
+  80% { transform:translateX(2px) rotate(.5deg); animation-timing-function:ease-out; }
+  100% { transform:translateX(0) rotate(0); }
+}
+@keyframes ddRecoil {
+  0% { transform:translateX(0); filter:none; animation-timing-function:ease-out; }
+  12% { transform:translateX(var(--dd-recoil, 5px)) rotate(var(--dd-tilt, 2deg)); filter:brightness(1.65) saturate(.65); animation-timing-function:ease-out; }
+  32% { transform:translateX(var(--dd-recoil-return, -2px)); filter:none; }
+  62% { transform:translateX(1px); }
+  100% { transform:translateX(0); filter:none; }
+}
+@keyframes ddDefeat {
+  0% { opacity:1; transform:translate(0,0) rotate(0); filter:brightness(1.4) saturate(.7); }
+  16% { opacity:1; transform:translate(4px,-3px) rotate(2deg); filter:none; }
+  38% { opacity:.9; transform:translate(6px,1px) rotate(4deg); }
+  100% { opacity:0; transform:translate(8px,12px) rotate(9deg) scale(.94); }
+}
+@keyframes ddClearTile {
+  0% { opacity:1; transform:scale(1.04); }
+  25% { opacity:1; transform:scale(1.12); }
+  100% { opacity:0; transform:scale(.78); }
+}
+@keyframes ddDamageNumber {
+  0% { opacity:0; transform:translate(-50%,4px) scale(.82); }
+  12% { opacity:1; transform:translate(-50%,-2px) scale(1.18); }
+  26% { opacity:1; transform:translate(-50%,-5px) scale(1); }
+  66% { opacity:1; transform:translate(-50%,-13px) scale(1); }
+  100% { opacity:0; transform:translate(-50%,-25px) scale(.97); }
+}
+.sp-atk-hero { animation:ddHeroStrike .55s linear; transform-origin:50% 90%; }
+.sp-atk-enemy { animation:ddEnemyStrike .55s linear; transform-origin:50% 90%; }
+.sp-hit { animation:ddRecoil .5s ease-out; transform-origin:50% 85%; }
+/* Hero side has the HP bar inside a separate sibling, and is the left actor.
+   Explicit hero art selector is avoided; use the inline left-positioned actor. */
+.dd-stage .scene-actor[style*="left:"] { --dd-recoil:-5px; --dd-recoil-return:2px; --dd-tilt:-2deg; }
+.sp-die { animation:ddDefeat .6s ease-out forwards; transform-origin:50% 90%; }
+.dmg-pop { animation:ddDamageNumber .9s ease-out forwards; font-variant-numeric:tabular-nums; text-shadow:0 2px 0 #211a2d, 1px 0 #211a2d, -1px 0 #211a2d; }
+.dd-drop[data-drop-state="clearing"] { animation:ddClearTile .19s ease-out forwards !important; }
+@media (prefers-reduced-motion:reduce) {
+  .sp-atk-hero,.sp-atk-enemy,.sp-hit { animation:none; }
+  .dd-drop[data-drop-state="clearing"] { animation:none !important; }
+  .scene-shake,.scene-shake2 { animation:none; }
+}
+
+/* Creature-specific motion profiles. Sprite art remains unchanged on disk.
+   Pause the idle layer during attacks, hits, healing and death; resuming
+   retains the animation phase instead of restarting the breathing loop. */
+@keyframes ddGelIdle {
+  0%,100% { transform:scale(1,1); }
+  18% { transform:scale(1.055,.92); animation-timing-function:cubic-bezier(.25,.6,.35,1); }
+  38% { transform:scale(.97,1.07); }
+  55% { transform:scale(1.018,.975); }
+  70% { transform:scale(1,1); }
+}
+@keyframes ddWingIdle {
+  0%,100% { transform:translateY(-4px) rotate(-1deg); }
+  27% { transform:translateY(-8px) rotate(1deg); }
+  53% { transform:translateY(-3px) rotate(.5deg); }
+  76% { transform:translateY(-6px) rotate(-.5deg); }
+}
+@keyframes ddSpiritIdle {
+  0%,100% { transform:translate(-1px,-3px) rotate(-1.3deg); }
+  50% { transform:translate(1px,-8px) rotate(1.3deg); }
+}
+@keyframes ddHeavyIdle {
+  0%,100% { transform:scale(1,1); }
+  50% { transform:scale(1.006,1.016); }
+}
+@keyframes ddHeroIdle {
+  0%,100% { transform:scale(1,1); }
+  50% { transform:scale(.997,1.019); }
+}
+.dd-sprite-art { filter:drop-shadow(0 2px 1px rgba(0,0,0,.30)); }
+/* Slime has a visibly thinner contour than the rest of the inspected art.
+   A restrained runtime outline improves the silhouette at battle size. */
+.dd-sprite[data-sprite-kind="slime"] .dd-sprite-art {
+  filter:drop-shadow(.45px 0 0 #26352b) drop-shadow(-.45px 0 0 #26352b)
+         drop-shadow(0 .45px 0 #26352b) drop-shadow(0 -.45px 0 #26352b)
+         drop-shadow(0 2px 1px rgba(0,0,0,.25));
+}
+.dd-sprite[data-motion-profile="gel"]:not(.sp-charge) { animation:ddGelIdle 2.8s ease-in-out infinite; transform-origin:50% 95%; }
+.dd-sprite[data-motion-profile="wing"]:not(.sp-charge) { animation:ddWingIdle 1.8s ease-in-out infinite; transform-origin:50% 50%; }
+.dd-sprite[data-motion-profile="spirit"]:not(.sp-charge) { animation:ddSpiritIdle 3.8s ease-in-out infinite; transform-origin:50% 50%; }
+.dd-sprite[data-motion-profile="heavy"]:not(.sp-charge) { animation:ddHeavyIdle 4.1s ease-in-out infinite; transform-origin:50% 100%; }
+.dd-sprite[data-motion-profile="hero"]:not(.sp-charge) { animation:ddHeroIdle 3.2s ease-in-out infinite; transform-origin:50% 100%; }
+.dd-sprite[data-motion-active="1"] { animation-play-state:paused; }
+.dd-enemy-shadow[data-air="1"] { transform:scaleX(.78); background-size:100% 65%; }
+@media (prefers-reduced-motion:reduce) {
+  .dd-sprite[data-motion-profile]:not(.sp-charge) { animation:none; }
+}
+
+/* Special drop VFX: recognizable, hard-edged forms instead of large
+   blurry glows. Existing effects' lifetimes and game callbacks are kept. */
+@keyframes ddBurst {
+  0% { transform:translate(-50%,-50%) scale(.35) rotate(-8deg); opacity:0; }
+  16% { transform:translate(-50%,-50%) scale(1.05) rotate(0); opacity:1; }
+  44% { transform:translate(-50%,-50%) scale(1.28) rotate(5deg); opacity:.9; }
+  100% { transform:translate(-50%,-50%) scale(1.46) rotate(9deg); opacity:0; }
+}
+@keyframes ddRing {
+  0% { transform:translate(-50%,-50%) scale(.4); opacity:0; }
+  16% { opacity:.9; }
+  100% { transform:translate(-50%,-50%) scale(2.25); opacity:0; }
+}
+@keyframes ddEmber {
+  0% { transform:translate(-50%,-50%) scale(.6); opacity:0; }
+  18% { opacity:1; }
+  100% { transform:translate(-50%,-50%) translate(var(--dx,0),var(--dy,0)) rotate(50deg) scale(.3); opacity:0; }
+}
+.boom-fx { width:calc(var(--dd-cell,48px)*1.65); height:calc(var(--dd-cell,48px)*1.65); background:url("fx-burst.svg") center/contain no-repeat; box-shadow:none; border-radius:0; animation:ddBurst .5s ease-out forwards; }
+.boom-ring { width:calc(var(--dd-cell,48px)*1.3); height:calc(var(--dd-cell,48px)*1.3); border:2px solid #ffe0a0; box-shadow:none; animation:ddRing .55s ease-out forwards; }
+.boom-spark { width:8px; height:12px; border-radius:0; background:#ffd080; clip-path:polygon(50% 0,100% 50%,50% 100%,0 50%); animation:ddEmber .5s ease-out forwards; }
+@keyframes ddBolt {
+  0% { opacity:0; transform:scale(.75); }
+  13% { opacity:1; transform:scale(1.12); }
+  37% { opacity:.8; transform:scale(.95); }
+  62% { opacity:.56; }
+  100% { opacity:0; transform:scale(1.05); }
+}
+.bolt-fx { background:url("fx-bolt.svg") center/contain no-repeat; box-shadow:none; animation:ddBolt .4s ease-out forwards; }
+@keyframes ddSweepV {
+  0% { transform:translateY(-35%) scaleY(.2); opacity:0; }
+  15% { opacity:1; }
+  80% { opacity:.85; }
+  100% { transform:translateY(35%) scaleY(.2); opacity:0; }
+}
+@keyframes ddSweepH {
+  0% { transform:translateX(-35%) scaleX(.2); opacity:0; }
+  15% { opacity:1; }
+  80% { opacity:.85; }
+  100% { transform:translateX(35%) scaleX(.2); opacity:0; }
+}
+.line-fx-v,.line-fx-h { background:transparent; box-shadow:none; overflow:hidden; }
+.line-fx-v { animation:lineFade .4s ease-out forwards; }
+.line-fx-h { animation:lineFade .4s ease-out forwards; }
+.line-fx-v::after,.line-fx-h::after { content:""; position:absolute; inset:0; pointer-events:none; }
+.line-fx-v::after { background:linear-gradient(90deg,transparent 28%,#769fce 28% 42%,#f6f5df 42% 58%,#769fce 58% 72%,transparent 72%); clip-path:polygon(50% 0,78% 22%,66% 68%,50% 100%,34% 68%,22% 22%); animation:ddSweepV .4s ease-out forwards; }
+.line-fx-h::after { background:linear-gradient(0deg,transparent 28%,#769fce 28% 42%,#f6f5df 42% 58%,#769fce 58% 72%,transparent 72%); clip-path:polygon(0 50%,22% 22%,68% 34%,100% 50%,68% 66%,22% 78%); animation:ddSweepH .4s ease-out forwards; }
+.bar-fx-v,.bar-fx-h { box-shadow:none; }
+.bar-fx-v { background:linear-gradient(90deg,transparent 18%,#ca6546 18% 32%,#f2a35c 32% 43%,#fff0b5 43% 57%,#f2a35c 57% 68%,#ca6546 68% 82%,transparent 82%); }
+.bar-fx-h { background:linear-gradient(0deg,transparent 18%,#ca6546 18% 32%,#f2a35c 32% 43%,#fff0b5 43% 57%,#f2a35c 57% 68%,#ca6546 68% 82%,transparent 82%); }
+@keyframes ddCollect {
+  0% { opacity:0; transform:translate(0,0) scale(.65); }
+  14% { opacity:1; transform:translate(0,-4px) scale(1); }
+  42% { opacity:1; transform:translate(var(--dd-arc-x),var(--dd-arc-y)) scale(.84); }
+  88% { opacity:.9; transform:translate(var(--dd-dx),var(--dd-dy)) scale(.58); }
+  100% { opacity:0; transform:translate(var(--dd-dx),var(--dd-dy)) scale(.25); }
+}
+.fly-dot.dd-fly { opacity:0; width:9px; height:9px; border:1px solid rgba(255,244,216,.8); border-radius:2px; transition:none; box-shadow:none; animation:ddCollect .46s cubic-bezier(.25,.65,.4,1) both; }
+@media (prefers-reduced-motion:reduce) {
+  .fly-dot.dd-fly { animation-name:ddCollectReduced; }
+  .boom-spark { display:none; }
+  @keyframes ddCollectReduced { 0%,100% { opacity:0; } 30%,65% { opacity:.8; } }
+}
+
+/* Release finish: keep all existing art and combat rules. Decorative
+   layers never intercept input or affect the border-image window geometry. */
+@keyframes ddBossDefeat {
+  0% { opacity:1; transform:translate(0,0); filter:brightness(1.6) saturate(.8); }
+  19% { opacity:1; transform:translate(4px,-2px) rotate(2deg); filter:none; }
+  48% { opacity:.9; transform:translate(6px,3px) rotate(5deg); }
+  100% { opacity:0; transform:translate(9px,14px) rotate(10deg) scale(.95); }
+}
+.dd-boss-die { animation:ddBossDefeat .6s ease-out forwards; }
+.dd-sprite { position:relative; }
+.dd-boss-impact { position:absolute; inset:-13%; background:url("fx-victory.svg") center/contain no-repeat; z-index:2; pointer-events:none; animation:ddBossImpact .58s ease-out forwards; }
+@keyframes ddBossImpact {
+  0% { opacity:0; transform:scale(.5); }
+  19% { opacity:1; transform:scale(1.03); }
+  100% { opacity:0; transform:scale(1.36); }
+}
+.dd-stage-shading::after { content:""; position:absolute; inset:0; background:radial-gradient(ellipse at 50% 57%,transparent 42%,rgba(15,11,22,.25) 100%); pointer-events:none; }
+.dd-turn-dot { transition:background .18s ease,box-shadow .18s ease; }
+.dd-turn-dot[data-available="1"] { box-shadow:inset 0 1px 0 #fff1bd,0 1px 0 #30231b; }
+.dd-turn-dot[data-available="0"] { box-shadow:inset 0 1px 1px rgba(0,0,0,.45); }
+@keyframes ddSkillTrace {
+  0% { opacity:0; transform:translateX(-110%); }
+  18% { opacity:.75; }
+  100% { opacity:0; transform:translateX(110%); }
+}
+.dd-action[data-skill-effect]::before { content:""; position:absolute; inset:0; pointer-events:none; border-radius:inherit; animation:ddSkillTrace .58s ease-out forwards; background:linear-gradient(105deg,transparent 30%,rgba(232,192,106,.22) 44% 52%,transparent 66%); }
+.dd-action[data-skill-effect="store"]::before { background:linear-gradient(105deg,transparent 28%,rgba(185,164,255,.28) 44% 52%,transparent 68%); }
+.dd-action[data-skill-effect="resonate"]::before { background:linear-gradient(105deg,transparent 28%,rgba(143,178,255,.26) 44% 52%,transparent 68%); }
+.dd-action[data-skill="smith"] img,.dd-action[data-skill="gamble"] img { filter:drop-shadow(0 1px 0 rgba(0,0,0,.3)); }
+.dd-gamble-result { position:relative; }
+.dd-gamble-result[data-win="1"]::before { content:""; position:absolute; inset:-18%; background:url("fx-victory.svg") center/contain no-repeat; pointer-events:none; animation:ddBossImpact .55s ease-out forwards; }
+.dd-resonance[data-success="1"]::before { content:""; position:absolute; width:min(65vw,250px); aspect-ratio:1; background:url("fx-resonance.svg") center/contain no-repeat; animation:ddBossImpact .9s ease-out forwards; pointer-events:none; }
+.dd-resonance > div { position:relative; }
+.dd-reward-panel,.dd-chapter-clear,.dd-result { scrollbar-width:thin; overscroll-behavior:contain; }
+.dd-reward-heading { min-height:28px; }
+.dd-reward-panel[data-reward-kind="boss"] .dd-reward-heading,.dd-chapter-clear > div:first-child { color:#ffe6a1 !important; }
+@keyframes ddRewardEnter { from { opacity:0; transform:translateY(6px); } to { opacity:1; transform:translateY(0); } }
+.dd-reward-option { animation:ddRewardEnter .24s ease-out var(--dd-reward-delay,0ms) backwards; }
+.dd-reward-option[data-upgraded="1"] { box-shadow:inset 0 1px 0 rgba(255,231,163,.2),0 2px 0 rgba(15,11,22,.5) !important; }
+.dd-reward-option:active { filter:brightness(1.12); }
+.dd-result-art { position:relative; isolation:isolate; }
+.dd-result[data-victory="1"] .dd-result-art::before { content:""; position:absolute; inset:-9px 0; background:url("fx-victory.svg") center/contain no-repeat; opacity:.65; z-index:-1; pointer-events:none; }
+@media (prefers-reduced-motion:reduce) {
+  .dd-boss-impact,.dd-gamble-result[data-win="1"]::before,.dd-resonance[data-success="1"]::before,.dd-action[data-skill-effect]::before { display:none; }
+  .dd-reward-option { animation:none; }
+  .dd-boss-die { animation-duration:.15s; }
+}
