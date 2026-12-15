@@ -2093,6 +2093,8 @@ function DropBattle() {
   const statusRef = useRef(status);
   const turnNumRef = useRef(turn);
   const pressingRef = useRef(false);
+  const boardPointerRef = useRef(null);
+  const lastPreviewIdxRef = useRef(null);
   const startGroupRef = useRef(null);
   const commitRef = useRef(() => {});
   const puzzleTapRef = useRef(() => {});
@@ -3822,8 +3824,10 @@ function DropBattle() {
   };
   useEffect(() => {
     const move = e => {
-      if (!pressingRef.current) return;
+      if (!pressingRef.current || boardPointerRef.current !== e.pointerId) return;
       const idx = cellAt(e.clientX, e.clientY);
+      if (idx === lastPreviewIdxRef.current) return; // 同じマス内の移動での盤面再計算を省く
+      lastPreviewIdxRef.current = idx;
       if (idx == null) setPreview({ ids:new Set(), over:false, info:null });
       else {
         const cellId = boardRef.current[idx].id;
@@ -3832,8 +3836,10 @@ function DropBattle() {
       }
     };
     const up = e => {
-      if (!pressingRef.current) return;
+      if (!pressingRef.current || boardPointerRef.current !== e.pointerId) return;
       pressingRef.current = false;
+      boardPointerRef.current = null;
+      lastPreviewIdxRef.current = null;
       const idx = cellAt(e.clientX, e.clientY);
       setPreview(null);
       if (idx != null) {
@@ -3844,15 +3850,21 @@ function DropBattle() {
     };
     window.addEventListener("pointermove", move, { passive:false });
     window.addEventListener("pointerup", up);
-    const cancel = () => { pressingRef.current = false; startGroupRef.current = null; setPreview(null); };
+    const cancel = e => {
+      if (!pressingRef.current || (e && e.type === "pointercancel" && boardPointerRef.current !== e.pointerId)) return;
+      pressingRef.current = false; boardPointerRef.current = null; lastPreviewIdxRef.current = null; startGroupRef.current = null; setPreview(null);
+    };
     window.addEventListener("pointercancel", cancel);
+    window.addEventListener("blur", cancel);
     return () => {
       window.removeEventListener("pointermove", move);
       window.removeEventListener("pointerup", up);
       window.removeEventListener("pointercancel", cancel);
+      window.removeEventListener("blur", cancel);
     };
   }, []);
   const onDown = (e, idx) => {
+    if (e.isPrimary === false || e.button !== 0 || pressingRef.current) return;
     if (lockedRef.current || (statusRef.current !== "battle" && statusRef.current !== "puzzle")) return;
     if (statusRef.current === "battle" && (!actionRef.current || usedRef.current.has(actionRef.current))) return;
     // ガイド付きチュートリアル中の入力制限
@@ -3863,6 +3875,8 @@ function DropBattle() {
     if (ctutRef.current && !findGroup(boardRef.current, ctutRef.current.seed).has(boardRef.current[idx].id)) return;
     e.preventDefault();
     pressingRef.current = true;
+    boardPointerRef.current = e.pointerId;
+    lastPreviewIdxRef.current = idx;
     startGroupRef.current = findGroup(boardRef.current, idx);
     setPreview(makePreview(boardRef.current, idx));
     SFX.tap();
@@ -4010,7 +4024,8 @@ function DropBattle() {
     if (!canDragAct(key)) return;
     const row = actRowRef.current;
     if (!row) return;
-    const step = (row.getBoundingClientRect().width + 8) / 3; // gap-2 = 8px
+    const gap = parseFloat(getComputedStyle(row).columnGap) || 0;
+    const step = (row.getBoundingClientRect().width + gap) / 3; // CSSの実際の間隔に追従
     const from = actOrderRef.current.indexOf(key);
     actDragRef.current = { key, from, to: from, dx: 0, step, x0: e.clientX, moved: false };
     try { e.currentTarget.setPointerCapture(e.pointerId); } catch (err) {}
