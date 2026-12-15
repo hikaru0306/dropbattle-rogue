@@ -4,7 +4,8 @@ on:
     paths:
       - 'index.html'
       - 'assets/**'
-      - 'tests/mobile_presentation.py'
+      - 'tests/**'
+      - 'smoke_*.py'
       - '.github/workflows/mobile-presentation.yml'
   workflow_dispatch:
 permissions:
@@ -27,3 +28,19 @@ jobs:
           name: mobile-screenshots
           path: test-results/mobile
           retention-days: 7
+
+  regression:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    strategy:
+      fail-fast: false
+      matrix:
+        script: [smoke_smith.py, smoke_resonate.py, smoke_gamble.py, smoke_storepend.py, smoke_suspend.py, smoke_menu.py]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install playwright==1.51.0
+      - run: python -m playwright install --with-deps chromium
+      - run: python tests/run_existing_smoke.py ${{ matrix.script }}
