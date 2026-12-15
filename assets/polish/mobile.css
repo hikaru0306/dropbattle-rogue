@@ -126,3 +126,67 @@ button:focus-visible:not([data-idx]) { outline:2px solid var(--dd-gold); outline
 @media (prefers-reduced-motion:reduce) {
   .dd-sprite[data-motion-profile]:not(.sp-charge) { animation:none; }
 }
+
+/* Special drop VFX: recognizable, hard-edged forms instead of large
+   blurry glows. Existing effects' lifetimes and game callbacks are kept. */
+@keyframes ddBurst {
+  0% { transform:translate(-50%,-50%) scale(.35) rotate(-8deg); opacity:0; }
+  16% { transform:translate(-50%,-50%) scale(1.05) rotate(0); opacity:1; }
+  44% { transform:translate(-50%,-50%) scale(1.28) rotate(5deg); opacity:.9; }
+  100% { transform:translate(-50%,-50%) scale(1.46) rotate(9deg); opacity:0; }
+}
+@keyframes ddRing {
+  0% { transform:translate(-50%,-50%) scale(.4); opacity:0; }
+  16% { opacity:.9; }
+  100% { transform:translate(-50%,-50%) scale(2.25); opacity:0; }
+}
+@keyframes ddEmber {
+  0% { transform:translate(-50%,-50%) scale(.6); opacity:0; }
+  18% { opacity:1; }
+  100% { transform:translate(-50%,-50%) translate(var(--dx,0),var(--dy,0)) rotate(50deg) scale(.3); opacity:0; }
+}
+.boom-fx { width:calc(var(--dd-cell,48px)*1.65); height:calc(var(--dd-cell,48px)*1.65); background:url("fx-burst.svg") center/contain no-repeat; box-shadow:none; border-radius:0; animation:ddBurst .5s ease-out forwards; }
+.boom-ring { width:calc(var(--dd-cell,48px)*1.3); height:calc(var(--dd-cell,48px)*1.3); border:2px solid #ffe0a0; box-shadow:none; animation:ddRing .55s ease-out forwards; }
+.boom-spark { width:8px; height:12px; border-radius:0; background:#ffd080; clip-path:polygon(50% 0,100% 50%,50% 100%,0 50%); animation:ddEmber .5s ease-out forwards; }
+@keyframes ddBolt {
+  0% { opacity:0; transform:scale(.75); }
+  13% { opacity:1; transform:scale(1.12); }
+  37% { opacity:.8; transform:scale(.95); }
+  62% { opacity:.56; }
+  100% { opacity:0; transform:scale(1.05); }
+}
+.bolt-fx { background:url("fx-bolt.svg") center/contain no-repeat; box-shadow:none; animation:ddBolt .4s ease-out forwards; }
+@keyframes ddSweepV {
+  0% { transform:translateY(-35%) scaleY(.2); opacity:0; }
+  15% { opacity:1; }
+  80% { opacity:.85; }
+  100% { transform:translateY(35%) scaleY(.2); opacity:0; }
+}
+@keyframes ddSweepH {
+  0% { transform:translateX(-35%) scaleX(.2); opacity:0; }
+  15% { opacity:1; }
+  80% { opacity:.85; }
+  100% { transform:translateX(35%) scaleX(.2); opacity:0; }
+}
+.line-fx-v,.line-fx-h { background:transparent; box-shadow:none; overflow:hidden; }
+.line-fx-v { animation:lineFade .4s ease-out forwards; }
+.line-fx-h { animation:lineFade .4s ease-out forwards; }
+.line-fx-v::after,.line-fx-h::after { content:""; position:absolute; inset:0; pointer-events:none; }
+.line-fx-v::after { background:linear-gradient(90deg,transparent 28%,#769fce 28% 42%,#f6f5df 42% 58%,#769fce 58% 72%,transparent 72%); clip-path:polygon(50% 0,78% 22%,66% 68%,50% 100%,34% 68%,22% 22%); animation:ddSweepV .4s ease-out forwards; }
+.line-fx-h::after { background:linear-gradient(0deg,transparent 28%,#769fce 28% 42%,#f6f5df 42% 58%,#769fce 58% 72%,transparent 72%); clip-path:polygon(0 50%,22% 22%,68% 34%,100% 50%,68% 66%,22% 78%); animation:ddSweepH .4s ease-out forwards; }
+.bar-fx-v,.bar-fx-h { box-shadow:none; }
+.bar-fx-v { background:linear-gradient(90deg,transparent 18%,#ca6546 18% 32%,#f2a35c 32% 43%,#fff0b5 43% 57%,#f2a35c 57% 68%,#ca6546 68% 82%,transparent 82%); }
+.bar-fx-h { background:linear-gradient(0deg,transparent 18%,#ca6546 18% 32%,#f2a35c 32% 43%,#fff0b5 43% 57%,#f2a35c 57% 68%,#ca6546 68% 82%,transparent 82%); }
+@keyframes ddCollect {
+  0% { opacity:0; transform:translate(0,0) scale(.65); }
+  14% { opacity:1; transform:translate(0,-4px) scale(1); }
+  42% { opacity:1; transform:translate(var(--dd-arc-x),var(--dd-arc-y)) scale(.84); }
+  88% { opacity:.9; transform:translate(var(--dd-dx),var(--dd-dy)) scale(.58); }
+  100% { opacity:0; transform:translate(var(--dd-dx),var(--dd-dy)) scale(.25); }
+}
+.fly-dot.dd-fly { opacity:0; width:9px; height:9px; border:1px solid rgba(255,244,216,.8); border-radius:2px; transition:none; box-shadow:none; animation:ddCollect .46s cubic-bezier(.25,.65,.4,1) both; }
+@media (prefers-reduced-motion:reduce) {
+  .fly-dot.dd-fly { animation-name:ddCollectReduced; }
+  .boom-spark { display:none; }
+  @keyframes ddCollectReduced { 0%,100% { opacity:0; } 30%,65% { opacity:.8; } }
+}

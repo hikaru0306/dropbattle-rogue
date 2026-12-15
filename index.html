@@ -3653,6 +3653,7 @@ function DropBattle() {
           d.className = cls;
           d.style.left = cx + "px";
           d.style.top = cy + "px";
+          d.style.setProperty("--dd-cell", Math.min(r.width, r.height) + "px");
           document.body.appendChild(d);
           setTimeout(() => d.remove(), life);
           return d;
@@ -3732,16 +3733,16 @@ function DropBattle() {
         const r = el.getBoundingClientRect();
         const cx = r.left + r.width / 2, cy = r.top + r.height / 2;
         const d = document.createElement("div");
-        d.className = "fly-dot";
+        d.className = "fly-dot dd-fly";
         d.style.left = cx + "px";
         d.style.top = cy + "px";
         d.style.background = ACTIONS[key].color;
-        d.style.transitionDelay = (j * 16) + "ms";
+        d.style.setProperty("--dd-dx", (tx - cx) + "px");
+        d.style.setProperty("--dd-dy", (ty - cy) + "px");
+        d.style.setProperty("--dd-arc-x", ((tx - cx) * .32 + (j % 2 ? -9 : 9)) + "px");
+        d.style.setProperty("--dd-arc-y", ((ty - cy) * .25 - 12) + "px");
+        d.style.animationDelay = (j * 16) + "ms";
         document.body.appendChild(d);
-        requestAnimationFrame(() => requestAnimationFrame(() => {
-          d.style.transform = `translate(${tx - cx}px, ${ty - cy}px) scale(.45)`;
-          d.style.opacity = "0.2";
-        }));
         setTimeout(() => d.remove(), 760 + j * 16);
       });
     } catch (e) {}
