@@ -21,3 +21,61 @@ button:focus-visible:not([data-idx]) { outline:2px solid var(--dd-gold); outline
   .sp-idle-a:not(.sp-charge),.sp-idle-b:not(.sp-charge),.sp-idle-f:not(.sp-charge),.title-glow { animation:none; }
   img[alt="ドロップダンジョン"] { animation:none !important; }
 }
+
+/* Battle animation polish: contact frames follow the existing 160/200 ms
+   combat callbacks. No changes to gameplay timers or sprite remounting. */
+@keyframes ddHeroStrike {
+  0% { transform:translateX(0) rotate(0); animation-timing-function:cubic-bezier(.2,.65,.5,1); }
+  13% { transform:translateX(-5px) rotate(-2deg); animation-timing-function:cubic-bezier(.55,.03,.85,.45); }
+  29% { transform:translateX(30px) rotate(4deg); animation-timing-function:ease-out; }
+  39% { transform:translateX(27px) rotate(3deg); animation-timing-function:cubic-bezier(.2,.7,.35,1); }
+  78% { transform:translateX(-2px) rotate(-.5deg); animation-timing-function:ease-out; }
+  100% { transform:translateX(0) rotate(0); }
+}
+@keyframes ddEnemyStrike {
+  0% { transform:translateX(0) rotate(0); animation-timing-function:ease-out; }
+  17% { transform:translateX(4px) rotate(2deg); animation-timing-function:cubic-bezier(.55,.03,.85,.45); }
+  36% { transform:translateX(-28px) rotate(-4deg); animation-timing-function:ease-out; }
+  45% { transform:translateX(-25px) rotate(-3deg); animation-timing-function:cubic-bezier(.2,.7,.35,1); }
+  80% { transform:translateX(2px) rotate(.5deg); animation-timing-function:ease-out; }
+  100% { transform:translateX(0) rotate(0); }
+}
+@keyframes ddRecoil {
+  0% { transform:translateX(0); filter:none; animation-timing-function:ease-out; }
+  12% { transform:translateX(var(--dd-recoil, 5px)) rotate(var(--dd-tilt, 2deg)); filter:brightness(1.65) saturate(.65); animation-timing-function:ease-out; }
+  32% { transform:translateX(var(--dd-recoil-return, -2px)); filter:none; }
+  62% { transform:translateX(1px); }
+  100% { transform:translateX(0); filter:none; }
+}
+@keyframes ddDefeat {
+  0% { opacity:1; transform:translate(0,0) rotate(0); filter:brightness(1.4) saturate(.7); }
+  16% { opacity:1; transform:translate(4px,-3px) rotate(2deg); filter:none; }
+  38% { opacity:.9; transform:translate(6px,1px) rotate(4deg); }
+  100% { opacity:0; transform:translate(8px,12px) rotate(9deg) scale(.94); }
+}
+@keyframes ddClearTile {
+  0% { opacity:1; transform:scale(1.04); }
+  25% { opacity:1; transform:scale(1.12); }
+  100% { opacity:0; transform:scale(.78); }
+}
+@keyframes ddDamageNumber {
+  0% { opacity:0; transform:translate(-50%,4px) scale(.82); }
+  12% { opacity:1; transform:translate(-50%,-2px) scale(1.18); }
+  26% { opacity:1; transform:translate(-50%,-5px) scale(1); }
+  66% { opacity:1; transform:translate(-50%,-13px) scale(1); }
+  100% { opacity:0; transform:translate(-50%,-25px) scale(.97); }
+}
+.sp-atk-hero { animation:ddHeroStrike .55s linear; transform-origin:50% 90%; }
+.sp-atk-enemy { animation:ddEnemyStrike .55s linear; transform-origin:50% 90%; }
+.sp-hit { animation:ddRecoil .5s ease-out; transform-origin:50% 85%; }
+/* Hero side has the HP bar inside a separate sibling, and is the left actor.
+   Explicit hero art selector is avoided; use the inline left-positioned actor. */
+.dd-stage .scene-actor[style*="left:"] { --dd-recoil:-5px; --dd-recoil-return:2px; --dd-tilt:-2deg; }
+.sp-die { animation:ddDefeat .6s ease-out forwards; transform-origin:50% 90%; }
+.dmg-pop { animation:ddDamageNumber .9s ease-out forwards; font-variant-numeric:tabular-nums; text-shadow:0 2px 0 #211a2d, 1px 0 #211a2d, -1px 0 #211a2d; }
+.dd-drop[data-drop-state="clearing"] { animation:ddClearTile .19s ease-out forwards !important; }
+@media (prefers-reduced-motion:reduce) {
+  .sp-atk-hero,.sp-atk-enemy,.sp-hit { animation:none; }
+  .dd-drop[data-drop-state="clearing"] { animation:none !important; }
+  .scene-shake,.scene-shake2 { animation:none; }
+}
