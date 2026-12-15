@@ -79,3 +79,50 @@ button:focus-visible:not([data-idx]) { outline:2px solid var(--dd-gold); outline
   .dd-drop[data-drop-state="clearing"] { animation:none !important; }
   .scene-shake,.scene-shake2 { animation:none; }
 }
+
+/* Creature-specific motion profiles. Sprite art remains unchanged on disk.
+   Pause the idle layer during attacks, hits, healing and death; resuming
+   retains the animation phase instead of restarting the breathing loop. */
+@keyframes ddGelIdle {
+  0%,100% { transform:scale(1,1); }
+  18% { transform:scale(1.055,.92); animation-timing-function:cubic-bezier(.25,.6,.35,1); }
+  38% { transform:scale(.97,1.07); }
+  55% { transform:scale(1.018,.975); }
+  70% { transform:scale(1,1); }
+}
+@keyframes ddWingIdle {
+  0%,100% { transform:translateY(-4px) rotate(-1deg); }
+  27% { transform:translateY(-8px) rotate(1deg); }
+  53% { transform:translateY(-3px) rotate(.5deg); }
+  76% { transform:translateY(-6px) rotate(-.5deg); }
+}
+@keyframes ddSpiritIdle {
+  0%,100% { transform:translate(-1px,-3px) rotate(-1.3deg); }
+  50% { transform:translate(1px,-8px) rotate(1.3deg); }
+}
+@keyframes ddHeavyIdle {
+  0%,100% { transform:scale(1,1); }
+  50% { transform:scale(1.006,1.016); }
+}
+@keyframes ddHeroIdle {
+  0%,100% { transform:scale(1,1); }
+  50% { transform:scale(.997,1.019); }
+}
+.dd-sprite-art { filter:drop-shadow(0 2px 1px rgba(0,0,0,.30)); }
+/* Slime has a visibly thinner contour than the rest of the inspected art.
+   A restrained runtime outline improves the silhouette at battle size. */
+.dd-sprite[data-sprite-kind="slime"] .dd-sprite-art {
+  filter:drop-shadow(.45px 0 0 #26352b) drop-shadow(-.45px 0 0 #26352b)
+         drop-shadow(0 .45px 0 #26352b) drop-shadow(0 -.45px 0 #26352b)
+         drop-shadow(0 2px 1px rgba(0,0,0,.25));
+}
+.dd-sprite[data-motion-profile="gel"]:not(.sp-charge) { animation:ddGelIdle 2.8s ease-in-out infinite; transform-origin:50% 95%; }
+.dd-sprite[data-motion-profile="wing"]:not(.sp-charge) { animation:ddWingIdle 1.8s ease-in-out infinite; transform-origin:50% 50%; }
+.dd-sprite[data-motion-profile="spirit"]:not(.sp-charge) { animation:ddSpiritIdle 3.8s ease-in-out infinite; transform-origin:50% 50%; }
+.dd-sprite[data-motion-profile="heavy"]:not(.sp-charge) { animation:ddHeavyIdle 4.1s ease-in-out infinite; transform-origin:50% 100%; }
+.dd-sprite[data-motion-profile="hero"]:not(.sp-charge) { animation:ddHeroIdle 3.2s ease-in-out infinite; transform-origin:50% 100%; }
+.dd-sprite[data-motion-active="1"] { animation-play-state:paused; }
+.dd-enemy-shadow[data-air="1"] { transform:scaleX(.78); background-size:100% 65%; }
+@media (prefers-reduced-motion:reduce) {
+  .dd-sprite[data-motion-profile]:not(.sp-charge) { animation:none; }
+}

@@ -1526,15 +1526,32 @@ warmImgs(["assets/bg_title2.jpg", "assets/bg_texture.jpg", "assets/ui_paper.png"
 
 // ===== キャラ画像スプライト（ComfyUI生成・透過PNG） =====
 const CharImg = ({ kind, size }) => h("img", {
+  className: "dd-sprite-art",
   src: "assets/" + (kind === "hero" ? CUR_HERO : kind) + ".png", alt: kind, draggable: false,
   style: { display:"block", width:size, height:size, objectFit:"contain",
-    pointerEvents:"none", filter:"drop-shadow(0 4px 3px rgba(0,0,0,.35))" }
+    pointerEvents:"none" }
 });
 
-// スプライト表示。外層＝呼吸idle（全体共通の縦スケール変形：MIDNIGHT MIRAGE手法）／内層＝アクションアニメ
+// 外層の待機モーションと内層のアクションを分離。敵の材質・移動方法ごとに待機の動きを変える。
+const DD_MOTION_PROFILE = {
+  slime:"gel", kslime:"gel", sludge:"gel", voids:"gel",
+  bat:"wing", bee:"wing", crow:"wing", pixie:"wing", moth:"wing", owl:"wing",
+  shade:"spirit", banshee:"spirit", wisp:"spirit", frost:"spirit", wraith:"spirit", djinn:"spirit", lich:"spirit", reaper:"spirit",
+  golem:"heavy", fgolem:"heavy", jotun:"heavy", treant:"heavy", turtle:"heavy", snail:"heavy"
+};
 function SpriteBox({ kind, size, idle, anim, charge, dead }) {
+  const [finishedSeq, setFinishedSeq] = useState(null);
+  const seq = anim ? anim.seq : null;
+  const acting = seq !== null && finishedSeq !== seq;
+  // animationend が発生しない環境（視差効果軽減など）でも待機を再開する。
+  useEffect(() => {
+    if (seq === null) return;
+    const timer = setTimeout(() => setFinishedSeq(seq), 950);
+    return () => clearTimeout(timer);
+  }, [seq]);
   const inner = anim ? h("span", {
     key: anim.seq,
+    onAnimationEnd: e => { if (e.target === e.currentTarget) setFinishedSeq(anim.seq); },
     className: anim.kind === "attack" ? (kind === "hero" ? "sp-atk-hero" : "sp-atk-enemy")
       : anim.kind === "hit" ? "sp-hit"
       : anim.kind === "die" ? "sp-die"
@@ -1542,7 +1559,10 @@ function SpriteBox({ kind, size, idle, anim, charge, dead }) {
     style: { display:"block", width:size, height:size }
   }, h(CharImg, { kind, size })) : h("span", { style:{ display:"block", width:size, height:size } }, h(CharImg, { kind, size }));
   return h("span", {
-    className: "sp-idle-" + (idle||"a") + (charge ? " sp-charge" : ""),
+    className: "dd-sprite sp-idle-" + (idle||"a") + (charge ? " sp-charge" : ""),
+    "data-motion-profile": kind === "hero" ? "hero" : DD_MOTION_PROFILE[kind] || "standard",
+    "data-motion-active": acting || dead ? "1" : "0",
+    "data-sprite-kind": kind,
     style: {
       display:"block", width:size, height:size,
       opacity: dead && (!anim || anim.kind !== "die") ? 0 : 1,
@@ -5858,7 +5878,7 @@ function DropBattle() {
                   fontSize:11, color:"#ffb3a2", textShadow:"0 1px 2px #000", fontVariantNumeric:"tabular-nums", whiteSpace:"nowrap", zIndex:2 } },
                   h("img", { src:"assets/st_dcap.png", alt:"上限", draggable:false, width:12, height:12, style:{ width:12, height:12, maxWidth:12, maxHeight:12, flexShrink:0, objectFit:"contain" } }),
                   en.dcap)),
-              h("span", { style:{ width:sz * 0.6, height:6, borderRadius:"50%", background:"rgba(0,0,0,.5)", marginTop:-4, filter:"blur(2px)", opacity: en.alive ? 1 : 0, transition:"opacity .5s" } }),
+              h("span", { className:"dd-contact-shadow dd-enemy-shadow", "data-air": k.idle === "f" ? "1" : "0", style:{ width:sz * 0.6, height:6, marginTop:-4, opacity: en.alive ? 1 : 0, transition:"opacity .5s" } }),
               h("span", { className:"w-full mt-1", style:{ opacity: en.alive ? 1 : 0, transition:"opacity .5s", maxWidth:74 } },
                 h(HpBar, { value:en.hp, max:en.max, height:14, fontSize:9, shield: en.alive ? en.shd : 0 })));
           })),
