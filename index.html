@@ -248,7 +248,7 @@ button:active,button.pressing{filter:brightness(1.12);transform:translateY(1px)}
 .relic-scroll{overflow-x:auto;overflow-y:hidden;scrollbar-width:none;-ms-overflow-style:none;-webkit-overflow-scrolling:touch;overscroll-behavior-x:contain}
 .relic-scroll::-webkit-scrollbar{display:none}
 </style>
-<link rel="stylesheet" href="assets/polish/mobile.css" />
+<link rel="stylesheet" href="assets/polish/mobile.css?v=0.0.19" />
 </head>
 <body>
 <div id="root"></div>
@@ -359,7 +359,7 @@ const JUNK = 4;
 // 色だけに頼らない基本ドロップの識別記号。特殊石のマークと虹石の意匠を優先する。
 const DROP_MARK = {0:"ruby",1:"sun",2:"moon",3:"leaf",5:"wave"};
 const DROP_COLOR_NAME = {0:"赤",1:"黄",2:"紫",3:"緑",4:"お邪魔",5:"青"};
-const APP_VERSION = "0.0.18"; // タイトル画面に表示する現在バージョン
+const APP_VERSION = "0.0.19"; // タイトル画面に表示する現在バージョン
 
 const ITEMS = {
   star: { mark:"★", img:"assets/mk_star.png", color:"#fff7d6", ring:"rgba(255,221,90,.95)", glowc:"#ffd54a" },
@@ -1539,7 +1539,7 @@ const DD_MOTION_PROFILE = {
   shade:"spirit", banshee:"spirit", wisp:"spirit", frost:"spirit", wraith:"spirit", djinn:"spirit", lich:"spirit", reaper:"spirit",
   golem:"heavy", fgolem:"heavy", jotun:"heavy", treant:"heavy", turtle:"heavy", snail:"heavy"
 };
-function SpriteBox({ kind, size, idle, anim, charge, dead }) {
+function SpriteBox({ kind, size, idle, anim, charge, dead, boss }) {
   const [finishedSeq, setFinishedSeq] = useState(null);
   const seq = anim ? anim.seq : null;
   const acting = seq !== null && finishedSeq !== seq;
@@ -1554,7 +1554,7 @@ function SpriteBox({ kind, size, idle, anim, charge, dead }) {
     onAnimationEnd: e => { if (e.target === e.currentTarget) setFinishedSeq(anim.seq); },
     className: anim.kind === "attack" ? (kind === "hero" ? "sp-atk-hero" : "sp-atk-enemy")
       : anim.kind === "hit" ? "sp-hit"
-      : anim.kind === "die" ? "sp-die"
+      : anim.kind === "die" ? (boss ? "sp-die dd-boss-die" : "sp-die")
       : anim.kind === "heal" ? "sp-heal" : "",
     style: { display:"block", width:size, height:size }
   }, h(CharImg, { kind, size })) : h("span", { style:{ display:"block", width:size, height:size } }, h(CharImg, { kind, size }));
@@ -1569,7 +1569,7 @@ function SpriteBox({ kind, size, idle, anim, charge, dead }) {
       transition: "opacity .4s ease .5s",
       animationDelay: (kind.length % 3) * 0.45 + "s"
     }
-  }, inner);
+  }, boss && anim && anim.kind === "die" ? h("span", { key:"boss-fx-" + anim.seq, className:"dd-boss-impact", "aria-hidden":true }) : null, inner);
 }
 
 function Bar({ value, max, from, to, height }) {
@@ -5304,14 +5304,14 @@ function DropBattle() {
         h("div", { style:{ color:"#e7d8b8", fontSize:"0.82rem", fontWeight:700 } }, gt.spin)),
       // 結果/投げ直しフェーズ
       h("div", { key:"res", style:{ gridArea:"1 / 1", visibility: showFace ? "visible" : "hidden", minHeight:128, display:"flex", flexDirection:"column", alignItems:"center", justifyContent:"center", padding:"6px 0", position:"relative" } },
-        h("div", { key:"f" + resFace + g.phase, className: showFace ? "coin-pop" : undefined, style:{ width:80, height:80, marginBottom:12 } }, Ic(resFace === "angel" ? "assets/coin_angel.png" : "assets/coin_demon.png", 80)),
+        h("div", { key:"f" + resFace + g.phase, className: showFace ? "coin-pop dd-gamble-result" : undefined, "data-win":g.win ? "1" : "0", style:{ width:80, height:80, marginBottom:12 } }, Ic(resFace === "angel" ? "assets/coin_angel.png" : "assets/coin_demon.png", 80)),
         h("div", { style:{ fontWeight:900, fontSize:"1.1rem", color: g.win ? "#8ce8b0" : "#ff8a8a", textShadow:`0 0 10px ${g.win ? "rgba(120,230,150,.7)" : "rgba(255,90,90,.7)"}` } },
           g.phase === "retry" ? gt.lose : g.win ? gt.win : gt.lose),
         // 「もう一度！」行: 投げ直しが起き得る流れでは最初から場所を確保しておく（出た瞬間に伸びない）
         canRetry && h("div", { style:{ color:"#ffcf5d", fontSize:"0.8rem", fontWeight:800, marginTop:8, visibility: g.phase === "retry" ? "visible" : "hidden" } }, gt.retry))));
     overlays.push(h("div", { key:"gamble", className:"fixed inset-0 flex items-center justify-center fade-in", onClick: spinning ? gambleReveal : undefined, style:{ background:"rgba(6,3,12,.82)", zIndex:85, cursor: spinning ? "pointer" : "default" } },
       // 賭けオーバーレイの枠は最初から最後まで金色（死の警告は中の文字で見せる）
-      h("div", { className:"rounded-2xl pop-in win-gold", style:{ maxWidth:372, width:"92%", padding:"14px 10px 16px", textAlign:"center",
+      h("div", { className:"dd-gamble-panel rounded-2xl pop-in win-gold", style:{ maxWidth:372, width:"92%", padding:"14px 10px 16px", textAlign:"center",
         filter:"drop-shadow(0 10px 24px rgba(0,0,0,.6)) drop-shadow(0 0 16px rgba(255,215,94,.4))" } }, inner)));
   }
   // 賭け失敗: ウィンドウが閉じた後、目線のあった画面中央へ大きく「HP-◯」
@@ -5324,7 +5324,7 @@ function DropBattle() {
   // 調律師: ターン解決の結果を画面中央へ大きく（賭けの失敗表示と同じ位置・書式）
   if (resoPop) {
     const col = resoPop.ok ? "#4d7bf0" : "#8a8296";
-    overlays.push(h("div", { key:"rpop" + resoPop.key, className:"fixed inset-0 pointer-events-none flex flex-col items-center justify-center", style:{ zIndex:84 } },
+    overlays.push(h("div", { key:"rpop" + resoPop.key, className:"dd-resonance fixed inset-0 pointer-events-none flex flex-col items-center justify-center", "data-success":resoPop.ok ? "1" : "0", style:{ zIndex:84 } },
       h("div", { className:"gdmg-pop", style:{ fontSize: resoPop.ok ? "2.6rem" : "2.2rem", fontWeight:900, color:col, textAlign:"center",
         textShadow:"-2px -2px 0 #fff, 2px -2px 0 #fff, -2px 2px 0 #fff, 2px 2px 0 #fff, -2px 0 0 #fff, 2px 0 0 #fff, 0 -2px 0 #fff, 0 2px 0 #fff, 0 4px 10px rgba(0,0,0,.75)" } },
         // ×はグリフが上寄りなので少し下げ、数字は全角にして漢字と高さを揃える（半角のままだと段差が出る）
@@ -5523,8 +5523,8 @@ function DropBattle() {
     const rStep = rewards.step || (rewards.relic ? "relic" : "drop");
     overlays.push(h("div", { key:"reward", className:"fixed inset-0 flex items-center justify-center px-5 fade-in", style:{ background:"rgba(8,4,14,.88)", zIndex:50 } },
       // 磁石レリック(候補4つ)+＋化説明行が揃うと低背端末(568px級)で画面からあふれるためスクロール可に
-      h("div", { className:"w-full pop-in rounded-2xl win-gold", style:{ maxWidth:392, maxHeight:"88vh", overflowY:"auto", WebkitOverflowScrolling:"touch", overscrollBehavior:"contain", padding:"12px 8px 24px" } },
-        h("h2", { className:"text-center font-bold mb-1 flex items-center justify-center gap-2", style:{ fontSize:"1.25rem", color:"#e0b45c", textShadow:"0 2px 0 rgba(0,0,0,.6)" } }, Ic(rIcon, 22), rTitle),
+      h("div", { className:"dd-reward-panel w-full pop-in rounded-2xl win-gold", "data-reward-kind":rewards.kind, style:{ maxWidth:392, maxHeight:"88dvh", overflowY:"auto", WebkitOverflowScrolling:"touch", overscrollBehavior:"contain", padding:"12px 8px 24px" } },
+        h("h2", { className:"dd-reward-heading text-center font-bold mb-1 flex items-center justify-center gap-2", style:{ fontSize:"1.25rem", color:"#e0b45c", textShadow:"0 2px 0 rgba(0,0,0,.6)" } }, Ic(rIcon, 22), rTitle),
         rewards.coins > 0 && h("p", { key:"coin", className:"text-center text-xs mb-1", style:{ color:"#e8c06a", fontWeight:800 } }, Ic("assets/icon_coin.png", 13), " コイン +", rewards.coins),
         // ステップ1: レリック獲得の告知（強敵のみ）→「特殊ドロップを選ぶ」で次へ
         ...(rStep === "relic" ? [
@@ -5546,7 +5546,7 @@ function DropBattle() {
           h("div", { key:"picks", className:"grid grid-cols-1 gap-2 mt-2" }, rewards.picks.map((k, ki) => {
             const it = ITEMS[k];
             const rUp = !!rUps[ki];
-            return h("button", { key:k, onClick: () => chooseReward(k, rUp), className:"px-3 py-3 flex items-center gap-3 text-left", style:{ borderRadius:"16px 6px 16px 6px", background: rUp ? "rgba(232,192,106,.12)" : "rgba(255,255,255,.06)", border:`2px solid ${rUp ? "#e8c06a" : it.ring}`, boxShadow: rUp ? "0 0 10px rgba(232,192,106,.35)" : "0 2px 4px rgba(0,0,0,.4)" } },
+            return h("button", { key:k, onClick: () => chooseReward(k, rUp), className:"dd-reward-option px-3 py-3 flex items-center gap-3 text-left", "data-upgraded":rUp ? "1" : "0", style:{ "--dd-reward-delay":Math.min(ki,3)*45+"ms", borderRadius:"16px 6px 16px 6px", background: rUp ? "rgba(232,192,106,.12)" : "rgba(255,255,255,.06)", border:`2px solid ${rUp ? "#e8c06a" : it.ring}`, boxShadow: rUp ? "0 0 10px rgba(232,192,106,.35)" : "0 2px 4px rgba(0,0,0,.4)" } },
               h("span", { className:"flex items-center justify-center", style:{ width:46, height:46, flexShrink:0, borderRadius:"14px 5px 14px 5px", background:"rgba(255,255,255,.06)", border:"1px solid rgba(255,255,255,.14)" } },
                 h("img", { src:it.img, alt:it.name, draggable:false, style:{ width:32, height:32, objectFit:"contain", filter:"drop-shadow(0 1px 2px rgba(0,0,0,.5))" } })),
               h("span", null,
@@ -5588,7 +5588,7 @@ function DropBattle() {
 
   if (actClear) {
     overlays.push(h("div", { key:"actclear", className:"fixed inset-0 flex items-center justify-center px-6 fade-in", style:{ background:"rgba(8,4,14,.88)", zIndex:56 } },
-      h("div", { className:"text-center pop-in rounded-2xl p-3 w-full win-gold", style:{ maxWidth:376 } },
+      h("div", { className:"dd-chapter-clear text-center pop-in rounded-2xl p-3 w-full win-gold", style:{ maxWidth:376, maxHeight:"88dvh", overflowY:"auto" } },
         h("div", { className:"font-bold", style:{ fontSize:"1.6rem", color:"#f2e6c8", textShadow:"0 3px 0 rgba(0,0,0,.55)" } }, mode === "ura" ? "裏・" : "", "第", act + 1, "章 クリア！"),
         h("p", { className:"my-2 text-sm", style:{ opacity:0.85 } }, "「", actNameOf(mode, act), "」を制覇した！"),
         h("div", { className:"rounded-xl py-2 px-3 mb-2 text-xs", style:{ background:"rgba(232,192,106,.1)", border:"1px solid rgba(216,168,72,.4)", color:"#e8d8a8", lineHeight:1.9 } },
@@ -5608,8 +5608,8 @@ function DropBattle() {
   if (status === "clear" || status === "lose") {
     const isClear = status === "clear";
     overlays.push(h("div", { key:"end", className:"fixed inset-0 flex items-center justify-center px-6 fade-in", style:{ background:"rgba(8,4,14,.9)", zIndex:55 } },
-      h("div", { className:"text-center pop-in rounded-2xl w-full " + (isClear ? "win-gold" : "win-stone"), style:{ maxWidth:356, padding:"12px 10px" } },
-        h("div", { style:{ marginBottom:4, display:"flex", justifyContent:"center" } },
+      h("div", { className:"dd-result text-center pop-in rounded-2xl w-full " + (isClear ? "win-gold" : "win-stone"), "data-victory":isClear ? "1" : "0", style:{ maxWidth:356, maxHeight:"88dvh", overflowY:"auto", padding:"12px 10px" } },
+        h("div", { className:"dd-result-art", style:{ marginBottom:4, display:"flex", justifyContent:"center" } },
           h(SpriteBox, { kind: isClear ? "hero" : (mode === "ura" ? "demonx" : "demon"), size:84, idle:"b" })),
         h("div", { className:"font-bold flex items-center justify-center gap-2", style:{ fontSize:"1.5rem", color: isClear ? (mode === "ura" ? "#cf9af8" : "#ffd95c") : "#d8cfe8", textShadow:"0 3px 0 rgba(0,0,0,.55)" } },
           isClear && Ic("assets/node_boss.png", 26), isClear ? (mode === "ura" ? "真魔王討伐！" : "魔王討伐！") : "力尽きた…"),
@@ -5789,7 +5789,7 @@ function DropBattle() {
         flashSeq > 0 && h("div", { key:"fl" + flashSeq, className:"absolute inset-0 pointer-events-none impact-flash" }),
         hurtSeq > 0 && h("div", { key:"hf" + hurtSeq, className:"absolute inset-0 pointer-events-none hurt-flash" }),
         h("img", { src: mode === "ura" ? (URA_BATTLE_BGS[act] || URA_BATTLE_BGS[0]).src : (BATTLE_BGS[act] || BATTLE_BGS[0]), alt:"", draggable:false, className:"absolute pointer-events-none", style:{ left:0, top:0, width:"100%", height:"100%", objectFit:"cover", objectPosition:"center bottom", opacity: gtut === "warn" ? 0.28 : .92, transition:"opacity .3s ease", filter: mode === "ura" ? (URA_BATTLE_BGS[act] || URA_BATTLE_BGS[0]).filter : "none" } }),
-        h("div", { className:"absolute inset-0 pointer-events-none", style:{ background:"linear-gradient(180deg, rgba(15,11,22,.5) 0%, rgba(15,11,22,.08) 45%, rgba(15,11,22,.42) 100%)" } }),
+        h("div", { className:"dd-stage-shading absolute inset-0 pointer-events-none", style:{ background:"linear-gradient(180deg, rgba(15,11,22,.5) 0%, rgba(15,11,22,.08) 45%, rgba(15,11,22,.42) 100%)" } }),
         // 攻撃予告チュートリアル: 敵と予告以外を暗くする暗幕（敵ボタンは zIndex を上げて明るく残す）
         gtut === "warn" && h("div", { className:"absolute inset-0 pointer-events-none", style:{ background:"rgba(6,4,12,.55)", zIndex:2 } }),
         // ヒーロー
@@ -5872,7 +5872,7 @@ function DropBattle() {
                 en.alive && enrLeft(en, turn) === 0 && h("img", { src:"assets/st_enrage.png", alt:"激昂", draggable:false, width:18, height:18, className:"absolute pointer-events-none", style:{ top:6, left:-9, width:18, height:18, maxWidth:18, maxHeight:18, objectFit:"contain", zIndex:3, animation:"angerPulse .6s ease-in-out infinite", filter:"drop-shadow(0 1px 2px #000)" } }),
                 isT && h("span", { className:"absolute pointer-events-none", style:{ top:-8, left:"50%", animation:"targetBob 1s ease-in-out infinite", color:"#e8c05a", fontSize:12, textShadow:"0 1px 2px #000", zIndex:2 } }, "▼"),
                 pops[en.id] && h("span", { key:pops[en.id].seq, className:"dmg-pop", style:{ color:pops[en.id].color } }, pops[en.id].icon && Ic(pops[en.id].icon, 15, { marginRight:3 }), pops[en.id].text),
-                h(SpriteBox, { kind:en.kind, size:sz, idle:k.idle, anim:a, charge:charging, dead:!en.alive }),
+                h(SpriteBox, { kind:en.kind, size:sz, idle:k.idle, anim:a, charge:charging, dead:!en.alive, boss:en.boss }),
                 // 盾はHPバー側（HpBarのshield）で表示する。上限バッジだけスプライト左下に残す
                 en.dcap > 0 && en.alive && h("span", { title:"被ダメ上限", className:"absolute flex items-center font-bold", style:{ left:-4, bottom:6, gap:2, padding:"1px 6px", borderRadius:9,
                   background:"rgba(58,20,20,.9)", border:"1px solid rgba(255,150,120,.65)",
@@ -5892,7 +5892,7 @@ function DropBattle() {
         // nowrap+shrink禁止。あふれる分は右のバッジ群がチップ単位で折り返して吸収する
         h("span", { className:"font-bold", style:{ color:"#e8c06a", whiteSpace:"nowrap", flexShrink:0 } }, "ターン ", turn),
         h("span", { className:"flex items-center gap-1", style:{ whiteSpace:"nowrap", flexShrink:0 } }, "残り",
-          Array.from({ length:3 }).map((_,i) => h("span", { key:i, className:"inline-block rounded-full", style:{ width:9, height:9, background: i < remaining ? "#d8a848" : "rgba(255,255,255,.18)" } }))),
+          Array.from({ length:3 }).map((_,i) => h("span", { key:i, className:"dd-turn-dot inline-block rounded-full", "data-available":i < remaining ? "1" : "0", style:{ width:9, height:9, background: i < remaining ? "#d8a848" : "rgba(255,255,255,.18)" } }))),
         h("span", { className:"flex gap-1 items-center", style:{ flexWrap:"wrap", justifyContent:"flex-end", rowGap:2 } },
           tv.pierce && h("span", { className:"text-[9px] font-bold rounded-lg", style:{ color:"#f06aae", border:"1px solid #f06aae", padding:"1px 4px" } }, "貫通"),
           tv.aoe && h("span", { className:"text-[9px] font-bold rounded-lg", style:{ color:"#ff9a3c", border:"1px solid #ff9a3c", padding:"1px 4px" } }, "全体"),
@@ -6119,6 +6119,7 @@ function DropBattle() {
             disabled:isUsed,
             className:"dd-action act-h relative rounded-xl flex flex-col items-center justify-center overflow-hidden",
             "data-action-state":isUsed ? "used" : isSel ? "selected" : "idle",
+            "data-skill":curSkill,
             style:{ touchAction:"none", borderRadius:"16px 6px 16px 6px", background: isUsed ? "rgba(14,11,20,.85)" : isSel ? "rgba(255,255,255,.06)" : "rgba(30,24,42,.92)",
               border:`2px solid ${isUsed ? "#2c2740" : isSel ? sc : "#443c58"}`,
               boxShadow: ctOn ? "0 0 0 3px #ffe08a, 0 0 18px rgba(255,207,93,.9)" : "none",
@@ -6213,8 +6214,7 @@ function DropBattle() {
           disabled:disabledBtn,
           className:"dd-action act-h relative rounded-xl flex flex-col items-center justify-center overflow-hidden",
             "data-action-state":isUsed ? "used" : isSel ? "selected" : "idle",
-
-
+          "data-skill-effect":litBuff ? "buff" : litStore ? "store" : rAn && rAn.stage === 2 ? "resonate" : undefined,
           style:{
             background: isUsed ? (lit ? a.bg : "rgba(14,11,20,.85)") : (isSel || guideTgt) ? a.bg : "rgba(30,24,42,.92)",
             borderRadius:"16px 6px 16px 6px",

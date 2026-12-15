@@ -190,3 +190,51 @@ button:focus-visible:not([data-idx]) { outline:2px solid var(--dd-gold); outline
   .boom-spark { display:none; }
   @keyframes ddCollectReduced { 0%,100% { opacity:0; } 30%,65% { opacity:.8; } }
 }
+
+/* Release finish: keep all existing art and combat rules. Decorative
+   layers never intercept input or affect the border-image window geometry. */
+@keyframes ddBossDefeat {
+  0% { opacity:1; transform:translate(0,0); filter:brightness(1.6) saturate(.8); }
+  19% { opacity:1; transform:translate(4px,-2px) rotate(2deg); filter:none; }
+  48% { opacity:.9; transform:translate(6px,3px) rotate(5deg); }
+  100% { opacity:0; transform:translate(9px,14px) rotate(10deg) scale(.95); }
+}
+.dd-boss-die { animation:ddBossDefeat .6s ease-out forwards; }
+.dd-sprite { position:relative; }
+.dd-boss-impact { position:absolute; inset:-13%; background:url("fx-victory.svg") center/contain no-repeat; z-index:2; pointer-events:none; animation:ddBossImpact .58s ease-out forwards; }
+@keyframes ddBossImpact {
+  0% { opacity:0; transform:scale(.5); }
+  19% { opacity:1; transform:scale(1.03); }
+  100% { opacity:0; transform:scale(1.36); }
+}
+.dd-stage-shading::after { content:""; position:absolute; inset:0; background:radial-gradient(ellipse at 50% 57%,transparent 42%,rgba(15,11,22,.25) 100%); pointer-events:none; }
+.dd-turn-dot { transition:background .18s ease,box-shadow .18s ease; }
+.dd-turn-dot[data-available="1"] { box-shadow:inset 0 1px 0 #fff1bd,0 1px 0 #30231b; }
+.dd-turn-dot[data-available="0"] { box-shadow:inset 0 1px 1px rgba(0,0,0,.45); }
+@keyframes ddSkillTrace {
+  0% { opacity:0; transform:translateX(-110%); }
+  18% { opacity:.75; }
+  100% { opacity:0; transform:translateX(110%); }
+}
+.dd-action[data-skill-effect]::before { content:""; position:absolute; inset:0; pointer-events:none; border-radius:inherit; animation:ddSkillTrace .58s ease-out forwards; background:linear-gradient(105deg,transparent 30%,rgba(232,192,106,.22) 44% 52%,transparent 66%); }
+.dd-action[data-skill-effect="store"]::before { background:linear-gradient(105deg,transparent 28%,rgba(185,164,255,.28) 44% 52%,transparent 68%); }
+.dd-action[data-skill-effect="resonate"]::before { background:linear-gradient(105deg,transparent 28%,rgba(143,178,255,.26) 44% 52%,transparent 68%); }
+.dd-action[data-skill="smith"] img,.dd-action[data-skill="gamble"] img { filter:drop-shadow(0 1px 0 rgba(0,0,0,.3)); }
+.dd-gamble-result { position:relative; }
+.dd-gamble-result[data-win="1"]::before { content:""; position:absolute; inset:-18%; background:url("fx-victory.svg") center/contain no-repeat; pointer-events:none; animation:ddBossImpact .55s ease-out forwards; }
+.dd-resonance[data-success="1"]::before { content:""; position:absolute; width:min(65vw,250px); aspect-ratio:1; background:url("fx-resonance.svg") center/contain no-repeat; animation:ddBossImpact .9s ease-out forwards; pointer-events:none; }
+.dd-resonance > div { position:relative; }
+.dd-reward-panel,.dd-chapter-clear,.dd-result { scrollbar-width:thin; overscroll-behavior:contain; }
+.dd-reward-heading { min-height:28px; }
+.dd-reward-panel[data-reward-kind="boss"] .dd-reward-heading,.dd-chapter-clear > div:first-child { color:#ffe6a1 !important; }
+@keyframes ddRewardEnter { from { opacity:0; transform:translateY(6px); } to { opacity:1; transform:translateY(0); } }
+.dd-reward-option { animation:ddRewardEnter .24s ease-out var(--dd-reward-delay,0ms) backwards; }
+.dd-reward-option[data-upgraded="1"] { box-shadow:inset 0 1px 0 rgba(255,231,163,.2),0 2px 0 rgba(15,11,22,.5) !important; }
+.dd-reward-option:active { filter:brightness(1.12); }
+.dd-result-art { position:relative; isolation:isolate; }
+.dd-result[data-victory="1"] .dd-result-art::before { content:""; position:absolute; inset:-9px 0; background:url("fx-victory.svg") center/contain no-repeat; opacity:.65; z-index:-1; pointer-events:none; }
+@media (prefers-reduced-motion:reduce) {
+  .dd-boss-impact,.dd-gamble-result[data-win="1"]::before,.dd-resonance[data-success="1"]::before,.dd-action[data-skill-effect]::before { display:none; }
+  .dd-reward-option { animation:none; }
+  .dd-boss-die { animation-duration:.15s; }
+}
