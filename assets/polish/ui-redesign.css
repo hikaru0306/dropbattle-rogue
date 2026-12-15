@@ -68,3 +68,66 @@
 .dd-reward-option.dd-ui-pressed{box-shadow:none!important}
 @media(max-width:360px){.dd-hud>div>span,.dd-hud>div>button{padding-left:5px!important;padding-right:5px!important}.dd-hud>div{gap:4px}.dd-character-showcase{grid-template-columns:minmax(0,1fr) minmax(100px,114px);gap:8px}.dd-action-caption{gap:2px;padding:0 1px}.dd-action-icon{width:18px;height:18px}.dd-action-icon img{max-width:18px!important;max-height:18px!important}.dd-action-mult{font-size:8px}.dd-board-grid{gap:4px}}
 @media(prefers-reduced-motion:reduce){.dd-character-art{animation:none}.dd-action-icon,.dd-cta-arrow{transition:none}}
+
+/* Whole-game presentation pass: the screen is a stage, not a stack of unrelated boxes.
+   Keep the existing illustrated UI frames and every drop's original semantic color. */
+.dd-battle-screen{--dd-frame:#66536a}
+.dd-stage{border-radius:8px!important;border-width:1px!important;box-shadow:0 3px 0 #100d17,inset 0 0 0 1px rgba(235,205,150,.1)}
+.dd-stage[data-boss="1"]{border-color:#b98d55!important}
+.dd-stage-shading{opacity:.74}
+.dd-hero-actor{transform-origin:left bottom}
+.dd-enemy-actors{transform-origin:right bottom}
+.dd-enemy-target[aria-pressed="true"] .dd-contact-shadow{background:transparent;border:1px solid #f3d59a;border-radius:50%;box-shadow:0 0 0 1px #3a2838}
+.dd-enemy-target[aria-pressed="true"] .dd-hp{outline:1px solid #f3d59a;outline-offset:1px}
+.dd-hp{border-radius:4px!important;font-family:system-ui,sans-serif}
+.dd-hp>span{font-weight:800!important}
+.dd-combat-caption{white-space:nowrap;font-weight:900;line-height:1.25;padding:5px 12px;background:rgba(24,19,32,.93);border:1px solid var(--dd-caption-accent);border-left:3px solid var(--dd-caption-accent);border-radius:4px;box-shadow:0 3px 0 rgba(10,8,15,.6);animation:ddCombatCaption .7s ease-out forwards}
+@keyframes ddCombatCaption{0%{opacity:0;transform:translateY(5px) scale(.97)}15%{opacity:1;transform:translateY(0) scale(1.03)}65%{opacity:1;transform:scale(1)}100%{opacity:0;transform:translateY(-5px)}}
+.dd-combat-impact{position:absolute;inset:-14%;pointer-events:none;z-index:2;background:center/contain no-repeat;animation:ddContact .36s ease-out forwards}
+.dd-combat-impact[data-impact="hit"]{background-image:url("fx-contact.svg")}
+.dd-combat-impact[data-impact="heal"]{background-image:url("fx-recover.svg");animation-duration:.68s}
+.dd-combat-impact[data-impact="die"]{background-image:url("fx-contact.svg")}
+.dd-combat-impact[data-impact="boss"]{background-image:url("fx-victory.svg");animation-duration:.59s}
+@keyframes ddContact{0%{opacity:0;transform:scale(.55)}15%{opacity:1;transform:scale(1.04)}38%{opacity:.9;transform:scale(1.13)}100%{opacity:0;transform:scale(1.32)}}
+.dd-action-row{gap:6px}
+.dd-action{height:64px;justify-content:center;gap:3px;padding:5px 3px 4px}
+.dd-action[data-action-state="selected"]{box-shadow:inset 0 -4px 0 rgba(0,0,0,.26)!important}
+.dd-action[data-action-state="selected"]::after{inset:3px;opacity:.35}
+.dd-action-order{position:absolute;top:5px;right:5px;font:700 9px/1 system-ui,sans-serif;color:#c1b7cc;opacity:.75;pointer-events:none}
+.dd-action[data-action-state="selected"] .dd-action-order{color:var(--dd-action-accent);opacity:1}
+.dd-action[data-action-state="used"] .dd-action-order{color:#b5c8ad}
+.dd-action-caption{padding:0 2px;gap:3px}
+.dd-action-value{font-size:clamp(15px,4.5vw,19px)!important;letter-spacing:-.015em}
+.dd-board-status{display:flex;align-items:center;gap:6px;min-height:25px;padding:2px 8px;margin:2px 0 4px;border-left:3px solid var(--dd-status-accent);background:#211b2a;border-radius:3px;color:#eae1d6;white-space:nowrap;font-size:10px;font-weight:700}
+.dd-board-status-label{color:#c8bed2;flex-shrink:0}
+.dd-board-status-hint{color:#c5bace;overflow:hidden;text-overflow:ellipsis}
+.dd-board-status[data-preview="1"]{background:#302638;border-color:var(--dd-status-accent)}
+.dd-board-status-count{font:800 15px/1 system-ui,sans-serif;color:#fff}
+.dd-board-status-count b{color:#ffe09b;font-size:12px}
+.dd-board-status-specials{display:flex;align-items:center;gap:3px;margin-left:auto;overflow:hidden}
+.dd-board-status-specials>span{display:flex;align-items:center;gap:1px;font-size:9px}
+.dd-board{background:#15111e!important;box-shadow:inset 0 0 0 1px #514258,0 3px 0 #0c0a13}
+.dd-board-grid{gap:5px}
+.dd-drop{border-width:2px!important;border-radius:8px!important}
+.dd-drop[data-drop-kind="normal"]{background-image:none!important}
+.dd-drop[data-drop-kind="normal"]::before{content:"";position:absolute;inset:2px 2px 6px;border-radius:5px;background:var(--dd-drop-top);opacity:.44;pointer-events:none}
+.dd-plain-shine{top:13%;left:12%;right:auto;width:26%;height:2px;opacity:.75}
+.dd-drop[data-drop-kind="special"]{border-color:var(--dd-special-ring)!important}
+.dd-drop[data-drop-kind="special"]::after{inset:2px;border-width:1px}
+.dd-drop[data-drop-state="selected"]{z-index:1}
+@keyframes ddTileFall{0%{transform:translateY(-22px);opacity:.2}75%{transform:translateY(1px);opacity:1}100%{transform:translateY(0);opacity:1}}
+.dd-route-panel{isolation:isolate}
+.dd-route-progress{margin:4px 0 6px}
+.dd-route-cards{gap:8px!important;flex-wrap:wrap}
+.dd-route-card{min-width:min(100%,90px)!important;padding:12px 3px 10px!important;min-height:145px}
+.dd-route-card>img{max-width:100%!important;object-fit:contain}
+.dd-route-card>span:nth-child(2){font-size:clamp(12px,3.7vw,16px)!important;line-height:1.2;text-wrap:balance}
+.dd-route-card>span:nth-child(3){font-size:11px!important;line-height:1.45;text-wrap:pretty}
+.dd-route-card[data-route-type="boss"]>span:nth-child(2){color:#8c332b!important}
+.dd-reward-panel,.dd-chapter-clear,.dd-result{background:#211b2c!important;box-shadow:0 5px 0 #100c16}
+.dd-reward-heading{color:#f3db9e!important}
+@media(min-height:820px){.dd-battle-screen .scene-h{height:190px}.dd-battle-screen .dd-action{height:70px}}
+@media(max-height:770px){.dd-battle-screen .dd-board-status{min-height:21px;margin:0 0 3px}.dd-battle-screen .dd-action{height:58px}.dd-board-grid{gap:4px}}
+@media(max-height:680px){.dd-battle-screen .dd-action{height:54px}.dd-battle-screen .dd-board-status-hint{font-size:9px}.dd-battle-screen .dd-board-status{min-height:19px}}
+@media(max-width:360px){.dd-action-order{font-size:8px;right:3px;top:3px}.dd-route-card{min-width:min(100%,75px)!important;border-width:12px!important}.dd-route-card>img{width:48px!important;height:48px!important}.dd-action-value{font-size:15px!important}.dd-action-caption{gap:2px}.dd-action-icon{width:16px;height:16px}}
+@media(prefers-reduced-motion:reduce){.dd-combat-impact{display:none}.dd-combat-caption{animation:lineFade .7s linear forwards}.dd-drop{animation:none!important}}
