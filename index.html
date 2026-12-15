@@ -248,6 +248,7 @@ button:active,button.pressing{filter:brightness(1.12);transform:translateY(1px)}
 .relic-scroll{overflow-x:auto;overflow-y:hidden;scrollbar-width:none;-ms-overflow-style:none;-webkit-overflow-scrolling:touch;overscroll-behavior-x:contain}
 .relic-scroll::-webkit-scrollbar{display:none}
 </style>
+<link rel="stylesheet" href="assets/polish/mobile.css" />
 </head>
 <body>
 <div id="root"></div>
@@ -355,6 +356,9 @@ const DROPS = {
   5: { c1:"#6fa8f3", c2:"#3f74d6", c3:"#1d3a78", glow:"#3f74d6" }
 };
 const JUNK = 4;
+// 色だけに頼らない基本ドロップの識別記号。特殊石のマークと虹石の意匠を優先する。
+const DROP_MARK = {0:"ruby",1:"sun",2:"moon",3:"leaf",5:"wave"};
+const DROP_COLOR_NAME = {0:"赤",1:"黄",2:"紫",3:"緑",4:"お邪魔",5:"青"};
 const APP_VERSION = "0.0.18"; // タイトル画面に表示する現在バージョン
 
 const ITEMS = {
@@ -1559,10 +1563,10 @@ function Bar({ value, max, from, to, height }) {
 // shield>0 の間はバーが青になり、盾バッジがバーの上辺に少し重なって出る（スレスパのブロック表現）。
 // broken=シールドがちょうど砕けた表示（赤い「0」バッジを震わせる。ヒーローの敵ターン用）
 function HpBar({ value, max, height, fontSize, flash, shield, broken, showZero }) {
-  const pct = Math.max(0, Math.min(100, value / max * 100));
+  const pct = max > 0 ? Math.max(0, Math.min(100, value / max * 100)) : 0;
   const sh = (shield || 0) > 0;
   return h("div", { style:{ position:"relative" } },
-    h("div", { style:{ position:"relative", height, borderRadius:999, background: sh ? "#0b1424" : "#26090d", overflow:"hidden", border:"2px solid rgba(12,9,18,.9)" } },
+    h("div", { className:"dd-hp", style:{ position:"relative", height, borderRadius:999, background: sh ? "#0b1424" : "#26090d", overflow:"hidden", border:"2px solid rgba(12,9,18,.9)" } },
       h("div", { style:{ position:"absolute", left:0, top:0, height:"100%", width:pct+"%", background:"#e8963c", transition:"width .45s ease .3s" } }),
       h("div", { style:{ position:"absolute", left:0, top:0, height:"100%", width:pct+"%", background: sh ? "linear-gradient(180deg,#4a7cb4 0%,#2b4d88 100%)" : "linear-gradient(180deg,#c9463f 0%,#96201f 100%)", transition:"width .12s ease" } }),
       // 撃破時(0)は数値を出さない（敵のフェードアウト中に「0/130」が残って見えるため）。
@@ -4689,7 +4693,7 @@ function DropBattle() {
     itemSlots(44),
     h("span", { className:"text-[9px]", style:{ opacity:0.55, marginLeft:2 } }, "タップで使用（最大", itemCap(), "個）"));
 
-  const header = h("div", { className:"flex items-center justify-between mb-1 rounded-xl px-3 py-1", style:{ background:"rgba(30,24,42,.92)", border:"2px solid #443c58" } },
+  const header = h("div", { className:"dd-hud flex items-center justify-between mb-1 rounded-xl px-3 py-1", style:{ background:"rgba(30,24,42,.92)", border:"2px solid #443c58" } },
     h("h1", { className:"font-bold", style:{ fontSize:"0.98rem", color: mode === "ura" ? "#cf9af8" : "#f2e6c8", whiteSpace:"nowrap", letterSpacing:"0.06em", textShadow:"0 2px 0 rgba(0,0,0,.55)" } },
       mode === "ura" ? "裏・" : "", "第", act + 1, "章",
       progRow ? h("span", { style:{ marginLeft:6, fontSize:"0.82rem", opacity:0.9 } }, progRow, "層") : null),
@@ -4721,7 +4725,7 @@ function DropBattle() {
         h("button", {
           "data-press": 1, // iOSの長押しハイライト対策（委譲リスナーがtouchstartを止めてtouchendでclickする）
           onClick: () => { if (!loadGate) goSelect(); },
-          className:"paper-btn",
+          className:"dd-start paper-btn",
           style:{ color:"#3a2a16", border:"16px solid transparent", borderImageSource:'url("assets/ui_paper.png")', borderImageSlice:"180 fill", borderImageRepeat:"round", padding:"clamp(4px,1.2vw,8px) clamp(36px,9vw,54px)", fontSize:"clamp(1.02rem,3.1vw,1.18rem)", fontWeight:900, letterSpacing:"0.1em", filter:"drop-shadow(0 5px 3px rgba(0,0,0,.5))", fontFamily:"inherit" } }, "冒険に出る"),
         // フッター: 各種リンク＋©表記（同期状態はアカウントモーダル内でのみ表示）
         h("div", { style:{ marginTop:14, display:"flex", flexDirection:"column", alignItems:"center", gap:6 } },
@@ -5618,7 +5622,7 @@ function DropBattle() {
   const ctutIds = ctut && (ctut.step === "paint" || ctut.step === "clear") && ctut.seed != null ? findGroup(board, ctut.seed) : null;
   // padding は額縁(.orn=13px)の内側に、消去プレビューのリング(3px)＋scale(1.06)のはみ出し(計約5px)が
   // 隠れず収まる余白を取る: 13 + 5 < 20。12だと端のセルのリングが額縁の下に潜って見えなかった
-  const boardEl = h("div", { className:"relative rounded-2xl board-wrap", style:{ padding:20, background:"rgba(19,14,28,.8)", marginBottom:4 } },
+  const boardEl = h("div", { className:"dd-board relative rounded-2xl board-wrap", style:{ padding:20, background:"rgba(19,14,28,.8)", marginBottom:4 } },
         h("div", { className:"orn" }),
         // 落下アニメ(dropIn)のドロップが枠の上にはみ出て見えないよう上端でクリップ（左右下は消滅時のscale演出用に余裕を残す）。
         // 上端-6pxはプレビューのリング＋scaleぶんを見せつつ、額縁(内縁=padding20-13=7px)には届かない値
@@ -5636,7 +5640,9 @@ function DropBattle() {
             const gDim = gtut === "warn" || gtut === "def" || (gtut === "clear" && !gTarget) || ctutBoardLock || (ctutIds && !gTarget); // 誘導中の対象外は暗く
             const gHi = (gtut === "clear" || !!ctutIds) && gTarget;         // 消させるグループを光らせる
             return h("button", { key:cell.id, "data-idx":i, onPointerDown: e => onDown(e,i),
-              className:"relative rounded-xl",
+              className:"dd-drop relative rounded-xl",
+              "data-drop-state":isClr ? "clearing" : gHi || isPrev ? "selected" : gDim ? "dimmed" : "idle",
+              "aria-label":(isWild ? "虹" : DROP_COLOR_NAME[cell.type] || "") + (norm ? "・" + norm.name : rgem ? "・" + rgem.glyph : "") + (cell.up ? "・強化" : ""),
               style:{ aspectRatio:"1 / 1", borderRadius:12,
                 background: isWild ? RAINBOW : `linear-gradient(180deg, ${d.c1} 0%, ${d.c2} 100%)`,
                 border:`2.5px solid ${isWild ? "#fff3cf" : d.c3}`,
@@ -5657,6 +5663,7 @@ function DropBattle() {
                  : rgem ? h("span", { key:"g", style:{ position:"absolute", inset:0, display:"flex", alignItems:"center", justifyContent:"center", fontSize:"1.5rem", fontWeight:900, lineHeight:1, color:"#3a2f52", textShadow:"0 0 2px #fff, 0 1px 1px rgba(255,255,255,.9)", pointerEvents:"none" } }, rgem.glyph)
                  : norm ? [h("img", { key:"m", src:norm.img, alt:norm.name, draggable:false, className:"mark-img", style:{ position:"absolute", left:"19%", top:"19%", width:"62%", height:"62%", objectFit:"contain", pointerEvents:"none", filter: isWild ? "drop-shadow(0 1px 2px rgba(0,0,0,.7))" : "drop-shadow(0 1px 2px rgba(0,0,0,.55))", animation:"markPulse 1.6s ease-in-out infinite" } }),
                    cell.up && h("span", { key:"u", style:{ position:"absolute", top:"-4%", right:"2%", fontSize:"0.85rem", fontWeight:900, color:"#ffd54a", textShadow:"0 1px 2px #000, 0 0 2px #000", pointerEvents:"none" } }, "＋")]
+                 : !isWild && DROP_MARK[cell.type] ? h("img", { src:"assets/polish/drop-" + DROP_MARK[cell.type] + ".svg", alt:"", draggable:false, className:"dd-drop-mark" })
                  : h("span", { style:{ width:"30%", height:"22%", borderRadius:"50%", background:"rgba(255,255,255,.30)", position:"absolute", top:"11%", left:"13%", pointerEvents:"none" } }));
           })));
 
@@ -5757,7 +5764,7 @@ function DropBattle() {
       header,
       relicBarEl,
       // 戦闘シーン
-      h("div", { key:"scn", className:"relative w-full mb-1 scene-h" + (shakeSeq > 0 ? (shakeSeq % 2 ? " scene-shake" : " scene-shake2") : ""), style:{ borderRadius:10, overflow:"hidden", border: gtut === "warn" ? "2px solid #ff6b6b" : "2px solid #443c58", background:"#191424", opacity: gSceneDim ? 0.34 : 1, transition:"opacity .3s ease, border-color .3s ease" } },
+      h("div", { key:"scn", className:"dd-stage relative w-full mb-1 scene-h" + (shakeSeq > 0 ? (shakeSeq % 2 ? " scene-shake" : " scene-shake2") : ""), style:{ borderRadius:10, overflow:"hidden", border: gtut === "warn" ? "2px solid #ff6b6b" : "2px solid #443c58", background:"#191424", opacity: gSceneDim ? 0.34 : 1, transition:"opacity .3s ease, border-color .3s ease" } },
         flashSeq > 0 && h("div", { key:"fl" + flashSeq, className:"absolute inset-0 pointer-events-none impact-flash" }),
         hurtSeq > 0 && h("div", { key:"hf" + hurtSeq, className:"absolute inset-0 pointer-events-none hurt-flash" }),
         h("img", { src: mode === "ura" ? (URA_BATTLE_BGS[act] || URA_BATTLE_BGS[0]).src : (BATTLE_BGS[act] || BATTLE_BGS[0]), alt:"", draggable:false, className:"absolute pointer-events-none", style:{ left:0, top:0, width:"100%", height:"100%", objectFit:"cover", objectPosition:"center bottom", opacity: gtut === "warn" ? 0.28 : .92, transition:"opacity .3s ease", filter: mode === "ura" ? (URA_BATTLE_BGS[act] || URA_BATTLE_BGS[0]).filter : "none" } }),
@@ -5773,7 +5780,7 @@ function DropBattle() {
               background:"rgba(46,92,40,.92)", border:"1px solid rgba(140,232,124,.7)",
               fontSize:12, color:"#c8f5b8", textShadow:"0 1px 2px #000", fontVariantNumeric:"tabular-nums", zIndex:2 } },
               h("img", { src:"assets/st_poison.png", alt:"毒", draggable:false, width:13, height:13, style:{ width:13, height:13, maxWidth:13, maxHeight:13, flexShrink:0, objectFit:"contain" } }), poisonView)),
-          h("div", { style:{ width:40, height:7, borderRadius:"50%", background:"rgba(0,0,0,.5)", marginTop:-5, filter:"blur(2px)" } }),
+          h("div", { className:"dd-contact-shadow", style:{ width:40, height:7, marginTop:-5 } }),
           h("div", { className:"w-full mt-1" }, h(HpBar, { value:pHP, max:pMax, height:16, fontSize:10, showZero:true,
             flash: hit === "player" ? "#ffb4a8" : hit === "heal" ? "#a8ffcc" : null,
             // 死亡時はシールドを一切出さない。敗北はターン解決の途中で return するため tv.def が
@@ -6089,7 +6096,8 @@ function DropBattle() {
             onPointerCancel: actDragEnd,
             onClick: () => actTap(skillTap),
             disabled:isUsed,
-            className:"act-h relative rounded-xl flex flex-col items-center justify-center overflow-hidden",
+            className:"dd-action act-h relative rounded-xl flex flex-col items-center justify-center overflow-hidden",
+            "data-action-state":isUsed ? "used" : isSel ? "selected" : "idle",
             style:{ touchAction:"none", borderRadius:"16px 6px 16px 6px", background: isUsed ? "rgba(14,11,20,.85)" : isSel ? "rgba(255,255,255,.06)" : "rgba(30,24,42,.92)",
               border:`2px solid ${isUsed ? "#2c2740" : isSel ? sc : "#443c58"}`,
               boxShadow: ctOn ? "0 0 0 3px #ffe08a, 0 0 18px rgba(255,207,93,.9)" : "none",
@@ -6182,7 +6190,8 @@ function DropBattle() {
           onPointerCancel: actDragEnd,
           onClick: () => actTap(null),
           disabled:disabledBtn,
-          className:"act-h relative rounded-xl flex flex-col items-center justify-center overflow-hidden",
+          className:"dd-action act-h relative rounded-xl flex flex-col items-center justify-center overflow-hidden",
+            "data-action-state":isUsed ? "used" : isSel ? "selected" : "idle",
 
 
           style:{

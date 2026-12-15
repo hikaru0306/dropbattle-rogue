@@ -1,0 +1,23 @@
+/* Mobile presentation pass. Keep original layout, touch handling, tutorial rings and state timing. */
+:root { --dd-gold: #e8c06a; --dd-ink: #211a2d; }
+.dd-hud { box-shadow: inset 0 1px 0 rgba(246,221,173,.13), 0 2px 0 rgba(11,8,19,.48); }
+.dd-hud h1 { margin: 0; }
+.dd-hud button { min-height: 30px; }
+.dd-stage { isolation: isolate; box-shadow: inset 0 0 0 1px rgba(232,192,106,.12), 0 2px 0 rgba(11,8,19,.55); }
+.dd-stage > img { image-rendering: auto; }
+.dd-contact-shadow { flex-shrink: 0; background: url("contact-shadow.svg") center / 100% 100% no-repeat; pointer-events: none; }
+.dd-hp { box-shadow: 0 1px 0 rgba(0,0,0,.35); }
+.dd-hp > div:nth-child(2) { box-shadow: inset 0 1px 0 rgba(255,255,255,.2); }
+.dd-hp > span { font-variant-numeric: tabular-nums; }
+.dd-board { box-shadow: inset 0 0 0 1px rgba(232,192,106,.10), 0 3px 0 rgba(8,6,14,.35); }
+.dd-drop-mark { position: absolute; width: 57%; height: 57%; left: 21.5%; top: 21.5%; object-fit: contain; pointer-events: none; }
+.dd-drop[data-drop-state="idle"]::after { content: ""; position:absolute; inset:3px 3px auto; height:23%; border-radius:8px 8px 4px 4px; background:rgba(255,255,255,.12); pointer-events:none; }
+.dd-action[data-action-state="selected"]::after { content:""; position:absolute; inset:3px; border:1px solid rgba(255,240,203,.44); border-radius:11px 3px 11px 3px; pointer-events:none; }
+.dd-action > span { font-variant-numeric: tabular-nums; }
+.dd-start { min-height:58px; }
+button:focus-visible:not([data-idx]) { outline:2px solid var(--dd-gold); outline-offset:3px; }
+@media (prefers-reduced-motion:reduce) {
+  /* Only decorative loops; gameplay animations and timed transitions remain unchanged. */
+  .sp-idle-a:not(.sp-charge),.sp-idle-b:not(.sp-charge),.sp-idle-f:not(.sp-charge),.title-glow { animation:none; }
+  img[alt="ドロップダンジョン"] { animation:none !important; }
+}
