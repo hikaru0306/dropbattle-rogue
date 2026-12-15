@@ -4076,6 +4076,8 @@ function DropBattle() {
   // 起動時にサーバーの version.json を（キャッシュ無効で）取得し、ゲーム内 APP_VERSION より新しければ更新案内を出す
   const [updateVer, setUpdateVer] = useState(null); // 新バージョン番号（あれば表示）
   useEffect(() => {
+    // file:// では fetch がブラウザのコンソールエラーになるため、更新確認は配信環境だけで行う。
+    if (location.protocol !== "http:" && location.protocol !== "https:") return;
     let alive = true;
     const isNewer = (a, b) => { // a が b より新しいか（数値セマンティック比較）
       const pa = String(a).split("."), pb = String(b).split(".");
