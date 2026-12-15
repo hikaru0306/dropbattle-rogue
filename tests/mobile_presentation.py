@@ -21,6 +21,7 @@ def wait_status(page, name):
     page.wait_for_function("(name) => window.__test && window.__test.state().status === name", arg=name)
 
 def screenshot(page, size, name):
+    page.wait_for_timeout(350)
     page.screenshot(path=str(OUT / f"{size}-{name}.png"), full_page=True)
 
 def inside_viewport(page, selector, *, vertical=False):
@@ -47,18 +48,19 @@ with sync_playwright() as p:
         page.locator(".dd-start").tap()
         page.locator(".dd-primary-cta").wait_for()
         inside_viewport(page, ".dd-character-showcase")
-        inside_viewport(page, ".dd-primary-cta")
+        inside_viewport(page, ".dd-primary-cta", vertical=True)
         screenshot(page, size, "02-character")
         page.locator(".dd-primary-cta").tap()
         wait_status(page, "map")
         page.locator("[data-mapcard]").first.wait_for()
+        page.wait_for_timeout(1700)
         screenshot(page, size, "03-route")
         page.evaluate("() => window.__test.enter(window.__test.state().selectable[0])")
         wait_status(page, "battle")
         page.locator(".dd-drop").first.wait_for()
         page.wait_for_timeout(400)
         assert page.locator(".dd-drop").count() == 36
-        inside_viewport(page, ".dd-board")
+        inside_viewport(page, ".dd-board", vertical=True)
         inside_viewport(page, ".dd-action-row")
         # Normal stones have no central icon; a forced special must have one.
         page.evaluate("() => {window.__test.setCellType(0, 0);window.__test.setCellType(1, 0);window.__test.setCellSpecial(1,'star',false,false)}")
@@ -82,6 +84,7 @@ with sync_playwright() as p:
         page.evaluate("() => {window.__test.weaken();window.__test.addAtk(5000);window.__test.setPierce(true);window.__test.resolve()}")
         wait_status(page, "reward")
         page.locator(".dd-reward-panel").wait_for()
+        page.wait_for_timeout(450)
         screenshot(page, size, "06-reward")
         page.locator(".dd-reward-option").first.tap()
         wait_status(page, "map")
