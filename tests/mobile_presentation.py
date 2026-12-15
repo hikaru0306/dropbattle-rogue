@@ -53,9 +53,9 @@ with sync_playwright() as p:
         page.locator(".dd-primary-cta").tap()
         wait_status(page, "map")
         page.locator("[data-mapcard]").first.wait_for()
-        page.wait_for_timeout(1700)
+        page.locator("[data-actintro]").wait_for(state="hidden", timeout=8000)
         screenshot(page, size, "03-route")
-        page.evaluate("() => window.__test.enter(window.__test.state().selectable[0])")
+        page.locator("[data-mapcard]").first.tap()
         wait_status(page, "battle")
         page.locator(".dd-drop").first.wait_for()
         page.wait_for_timeout(400)
@@ -88,6 +88,11 @@ with sync_playwright() as p:
         screenshot(page, size, "06-reward")
         page.locator(".dd-reward-option").first.tap()
         wait_status(page, "map")
+        page.locator("[data-mapcard]").first.wait_for()
+        screenshot(page, size, "07-route-after-reward")
+        assert page.locator("[data-mapcard]").count() >= 1
+        for card in page.locator("[data-mapcard]").all():
+            assert card.bounding_box()["width"] >= 160
         assert not errors, (size, errors)
         print(f"PASS {size}: title, character, route, normal/special, preview, attack, victory, reward")
         page.close()

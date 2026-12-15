@@ -192,3 +192,43 @@
 }
 @media(max-height:600px){.dd-battle-screen .dd-board{max-width:82%}.dd-battle-screen .scene-h{height:96px}.dd-battle-screen .dd-board-grid{gap:4px}}
 @media(max-width:360px){.dd-action-label{font-size:10px}.dd-action-value{font-size:16px!important}.dd-board-status-hint{font-size:10px}.dd-character-description{font-size:12px}}
+
+/* Route scene: use the original chapter illustrations instead of an empty wood panel.
+   A chapter backdrop moves up the path as floors are cleared. Choices remain the original next-node rules. */
+.dd-route-panel{flex:1;min-height:245px;display:flex;flex-direction:column;padding:12px 12px 10px!important;border:1px solid #807051!important;border-radius:9px;overflow:hidden;background:#231d2d;box-shadow:0 3px 0 #100c16;isolation:isolate}
+.dd-route-panel::before{content:"";position:absolute;inset:0;z-index:-2;background-image:var(--dd-route-art);background-size:cover;background-position:center var(--dd-route-y);opacity:.92;pointer-events:none}
+.dd-route-panel::after{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(180deg,rgba(17,15,23,.85),rgba(17,15,23,.18) 34%,rgba(17,15,23,.30) 54%,rgba(17,15,23,.9));pointer-events:none}
+.dd-route-chapter{position:relative;display:grid;grid-template-columns:1fr auto;gap:4px 8px;align-items:end;padding:4px 3px 8px;color:#f3e4c7;text-shadow:0 2px 2px #15111c}
+.dd-route-kicker{grid-column:1/-1;font:700 10px/1.2 system-ui,sans-serif;letter-spacing:.12em;color:#e6cb8f}
+.dd-route-chapter strong{font-size:clamp(17px,5vw,24px);line-height:1.2;font-weight:800}
+.dd-route-floor{font:700 11px/1.4 system-ui,sans-serif;white-space:nowrap;color:#e3d6bf}
+.dd-route-progress{background:rgba(19,16,27,.85);padding:8px 6px;border:1px solid rgba(215,181,111,.48);border-radius:6px;margin:0 0 6px}
+.dd-route-options{align-items:flex-end!important;padding:16px 0 4px!important}
+.dd-route-cards{display:flex;flex-direction:column;width:100%;gap:8px!important}
+.dd-route-card{display:grid!important;grid-template-columns:48px minmax(0,1fr) 15px;gap:9px;align-items:center;justify-content:stretch!important;min-width:0!important;min-height:68px;max-width:none!important;width:100%;padding:9px 11px!important;background:#eee0c3!important;color:#362821;border:1px solid #a68c60!important;border-left:4px solid var(--dd-card-accent)!important;border-radius:7px;box-shadow:inset 0 -3px 0 rgba(101,69,37,.17),0 3px 0 #2e241c;text-align:left;filter:none}
+.dd-route-card>img{width:46px!important;height:46px!important;max-width:100%;object-fit:contain}
+.dd-route-card-copy{display:flex;flex-direction:column;gap:3px;margin:0!important;color:#3a2a16;min-height:0!important;min-width:0}
+.dd-route-card-copy strong{font-size:15px;line-height:1.25}
+.dd-route-card-copy>span{font:500 11px/1.35 system-ui,sans-serif;color:#5b4734;overflow-wrap:anywhere}
+.dd-route-chevron{font:800 24px/1 system-ui,sans-serif;color:#7f623c;min-height:0!important;margin:0!important;justify-self:end}
+.dd-route-card[data-route-type="boss"]{background:#ead2bf!important}
+.dd-route-card.map-card-glow{outline:2px solid #ffe08a;outline-offset:2px}
+.dd-route-card.pressing,.dd-route-card.dd-ui-pressed{box-shadow:inset 0 -1px 0 rgba(101,69,37,.17);filter:brightness(1.06)}
+.dd-route-footer{position:relative;text-align:center;margin-top:7px;color:#e8d9b6;font:700 10px/1.35 system-ui,sans-serif;letter-spacing:.10em;text-shadow:0 1px 2px #15111c}
+.dd-route-cards[data-card-count="1"] .dd-route-card{min-height:82px;grid-template-columns:58px minmax(0,1fr) 18px}
+.dd-route-cards[data-card-count="1"] .dd-route-card>img{width:56px!important;height:56px!important}
+.dd-route-cards[data-card-count="1"] .dd-route-card-copy strong{font-size:17px}
+.dd-map-screen .dd-route-panel{margin-top:3px}
+@media(max-height:680px){
+ .dd-route-panel{padding:8px!important}
+ .dd-route-chapter{padding:1px 3px 5px}
+ .dd-route-progress{padding:4px;margin-bottom:4px}
+ .dd-route-options{padding:6px 0 2px!important}
+ .dd-route-card{min-height:55px;padding:5px 8px!important;grid-template-columns:36px minmax(0,1fr) 14px;gap:6px}
+ .dd-route-card>img{width:34px!important;height:34px!important}
+ .dd-route-card-copy strong{font-size:13px}
+ .dd-route-card-copy>span{font-size:10px;line-height:1.3}
+ .dd-route-cards{gap:5px!important}
+ .dd-route-footer{margin-top:4px}
+}
+@media(max-width:360px){.dd-route-card>span:nth-child(2){font-size:12px!important}.dd-route-card>span:nth-child(3){font-size:19px!important}.dd-route-card{border-width:1px!important;border-left-width:4px!important}}

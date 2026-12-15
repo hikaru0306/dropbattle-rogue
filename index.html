@@ -249,7 +249,7 @@ button:not([data-idx]):not(.dd-action):active,button.pressing{filter:brightness(
 .relic-scroll::-webkit-scrollbar{display:none}
 </style>
 <link rel="stylesheet" href="assets/polish/mobile.css?v=0.0.20" />
-<link rel="stylesheet" href="assets/polish/ui-redesign.css?v=0.0.21-r2" />
+<link rel="stylesheet" href="assets/polish/ui-redesign.css?v=0.0.21-r3" />
 </head>
 <body>
 <div id="root"></div>
@@ -5767,7 +5767,7 @@ function DropBattle() {
     const routeTut = status === "map" && curNodeId == null && onboarding(); // 初回のルート選択チュートリアル
     // カード選択UI: 見えるのは次の選択肢（2〜3枚）だけの1手先読み
     const cardNodes = selIds.map(id => map.nodes.find(n => n.id === id)).filter(Boolean).sort((a, b) => a.row - b.row || a.col - b.col);
-    return h("div", { style: rootStyle, className:"w-full flex justify-center px-3 py-2" },
+    return h("div", { style: rootStyle, className:"dd-game-shell w-full flex justify-center px-3 py-2" },
       // スマホでは下に大きく余るため、画面全体を縦flexにしてマップパネルへ縦空間を配分する
       h("div", { key:"scr-map", className:"dd-screen dd-map-screen w-full fade-in", style:{ maxWidth:440, display:"flex", flexDirection:"column", minHeight:"calc(100dvh - env(safe-area-inset-top) - env(safe-area-inset-bottom) - 16px)" } },
         header,
@@ -5781,9 +5781,11 @@ function DropBattle() {
               h("span", { className:"block", style:{ fontSize:"0.98rem", textShadow:"0 1px 2px #000" } }, "タップでルートを選んで進もう！"),
               h("span", { className:"block text-[11px] mt-0.5", style:{ color:"#8ce8b0" } }, "▼ 光っているカードをタップ"))
           : h("div", { className:"text-center text-xs mb-1 rounded-lg py-1 font-bold", style:{ background:"rgba(216,168,72,.12)", border:"1px solid rgba(216,168,72,.4)", color:"#e8c06a", letterSpacing:"0.1em" } }, curNodeId == null ? "▼ 出発しよう！" : "▼ 次に進む場所を選ぼう"),
-        h("div", { className:"dd-route-panel relative w-full mb-1 px-2 pt-3 pb-2", style:{ flex:1, display:"flex", flexDirection:"column", border:"30px solid transparent", borderImageSource:'url("assets/ui_board.png")', borderImageSlice:"53 fill", borderImageRepeat:"round", filter:"drop-shadow(0 3px 0 rgba(10,8,16,.4))" } },
-          // 章ごとの色味は宝の地図紙への薄い乗算ティントで維持
-          h("div", { className:"absolute inset-0 pointer-events-none", style:{ background: (mode === "ura" ? URA_MAP_GRAD : MAP_GRAD)[act] || MAP_GRAD[0], opacity:.42, mixBlendMode:"multiply" } }),
+        h("div", { className:"dd-route-panel relative w-full mb-1", style:{ "--dd-route-art":`url("../../${MAP_BGS[act] || MAP_BGS[MAP_BGS.length-1]}")`, "--dd-route-y":Math.max(0,100-(progRow/(ROWS-1))*100)+"%", "--dd-route-accent":(mode === "ura" ? URA_MAP_GRAD : MAP_GRAD)[act] || MAP_GRAD[0] } },
+          h("div", { className:"dd-route-chapter" },
+            h("span", {className:"dd-route-kicker"}, mode === "ura" ? "裏の冒険" : "冒険", " ／ 第", act+1, "章"),
+            h("strong", null, actNameOf(mode,act)),
+            h("span", {className:"dd-route-floor"}, Math.min(ROWS,progRow+1), " / ", ROWS, " 層")),
           // 進行ドット: 左=出発 → 右=ボス。ミニキャラは「今から挑む層」に表示（突破済みの場所ではない）
           h("div", { className:"dd-route-progress relative flex items-center justify-center" },
             Array.from({ length: ROWS }, (_, r) => {
@@ -5798,7 +5800,7 @@ function DropBattle() {
             })),
           // 行き先カード（次の選択肢のみ表示）: 残りの縦空間の中央に置く（内側の行はitems-stretchで等高を維持）
           h("div", { className:"dd-route-options relative w-full", style:{ flex:1, display:"flex", alignItems:"center", justifyContent:"center", paddingTop:8, paddingBottom:8 } },
-            h("div", { className:"dd-route-cards w-full flex justify-center items-stretch", style:{ gap:12 } },
+            h("div", { className:"dd-route-cards w-full", "data-card-count":cardNodes.length },
             cardNodes.map(n => {
               const meta = NODE_META[n.type];
               const isBoss = n.type === "boss";
@@ -5806,24 +5808,17 @@ function DropBattle() {
               return h("button", { key:n.id, "data-mapcard":n.id, "data-press":1, onClick: () => enterNode(n),
                 // filterはインラインでなくクラスで持つ（インラインだと:activeの押下反応が潰れる）
                 className:"dd-route-card relative flex flex-col items-center justify-center pop-in " + (routeTut ? "map-card-glow" : "map-card"), "data-route-type":n.type,
-                style:{
-                  flex:"1 1 0", minWidth:0, maxWidth: cardNodes.length === 1 ? 220 : 172,
-                  padding:"14px 4px 10px",
-                  // 依頼書風のボロ紙(ComfyUI生成)。fill付きborder-imageで破れ縁ごと貼る
-                  border:"16px solid transparent",
-                  borderImageSource:'url("assets/ui_paper.png")', borderImageSlice:"180 fill", borderImageRepeat:"round",
-                  background:"none",
-                  cursor:"pointer"
-                } },
+                style:{ "--dd-card-accent":meta.color, cursor:"pointer" } },
                 h("img", { src:meta.img, alt:meta.label, draggable:false, width:imgSz, height:imgSz,
                   className:"pointer-events-none",
                   style:{ width:imgSz, height:imgSz, maxWidth:imgSz, maxHeight:imgSz, objectFit:"contain", filter:"drop-shadow(0 2px 2px rgba(90,60,20,.4))" } }),
-                h("span", { className:"font-bold pointer-events-none", style:{ marginTop:8, fontSize:"1.05rem", color:"#3a2a16" } }, meta.label),
-                h("span", { className:"text-[11px] pointer-events-none", style:{ marginTop:4, color:"#5a4632", lineHeight:1.4, minHeight:31 } }, NODE_DESC[n.type]));
+                h("span", { className:"dd-route-card-copy pointer-events-none" },
+                  h("strong", null, meta.label),
+                  h("span", null, NODE_DESC[n.type])),
+                h("span", { className:"dd-route-chevron", "aria-hidden":true }, "›"));
             }))),
           // 章の地名（パネル下部の雰囲気づけ）
-          h("div", { className:"relative text-center font-bold", style:{ fontSize:11, letterSpacing:"0.35em", paddingLeft:"0.35em", color:"rgba(240,228,200,.6)", textShadow:"0 1px 2px rgba(0,0,0,.5)" } },
-            actNameOf(mode, act))),
+          h("div", { className:"dd-route-footer" }, cardNodes.length > 1 ? "行き先を選択" : "タップして進む")),
         overlays));
   }
 
