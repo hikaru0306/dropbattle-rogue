@@ -249,7 +249,7 @@ button:not([data-idx]):not(.dd-action):active,button.pressing{filter:brightness(
 .relic-scroll::-webkit-scrollbar{display:none}
 </style>
 <link rel="stylesheet" href="assets/polish/mobile.css?v=0.0.20" />
-<link rel="stylesheet" href="assets/polish/ui-redesign.css?v=0.0.21-r3" />
+<link rel="stylesheet" href="assets/polish/ui-redesign.css?v=0.0.22" />
 </head>
 <body>
 <div id="root"></div>
@@ -358,7 +358,7 @@ const DROPS = {
 };
 const JUNK = 4;
 const DROP_COLOR_NAME = {0:"赤",1:"黄",2:"紫",3:"緑",4:"お邪魔",5:"青"};
-const APP_VERSION = "0.0.21"; // タイトル画面に表示する現在バージョン
+const APP_VERSION = "0.0.22"; // タイトル画面に表示する現在バージョン
 
 const ITEMS = {
   star: { mark:"★", img:"assets/mk_star.png", color:"#fff7d6", ring:"rgba(255,221,90,.95)", glowc:"#ffd54a" },
@@ -4782,12 +4782,13 @@ function DropBattle() {
 
   // ===== タイトル =====
   if (status === "title") {
-    return h("div", { className:"dd-title-screen", style: { fontFamily:FONT, minHeight:"calc(100dvh - env(safe-area-inset-top) - env(safe-area-inset-bottom))", background:'#0d131a url("assets/bg_texture.jpg") repeat', backgroundSize:"512px", color:"#ece7f2", position:"relative", overflow:"hidden", WebkitUserSelect:"none", userSelect:"none", display:"flex", flexDirection:"column", alignItems:"center", justifyContent:"space-between", padding:"clamp(28px,6vh,56px) 20px clamp(24px,5vh,44px)", textAlign:"center" } },
+    return h("div", { style: { fontFamily:FONT, minHeight:"calc(100dvh - env(safe-area-inset-top) - env(safe-area-inset-bottom))", background:'#0d131a url("assets/bg_texture.jpg") repeat', backgroundSize:"512px", color:"#ece7f2", position:"relative", overflow:"hidden", WebkitUserSelect:"none", userSelect:"none", display:"flex", flexDirection:"column", alignItems:"center", justifyContent:"space-between", padding:"clamp(28px,6vh,56px) 20px clamp(24px,5vh,44px)", textAlign:"center" } },
       h("img", { src:"assets/bg_title2.jpg", alt:"", draggable:false, className:"title-bg", style:{ position:"absolute", inset:0, width:"100%", height:"100%" } }),
       h("div", { style:{ position:"absolute", inset:0, background:"linear-gradient(180deg, rgba(10,14,20,.42) 0%, rgba(10,14,20,0) 30%, rgba(10,14,20,0) 62%, rgba(10,14,20,.7) 100%)" } }),
       h("div", { style:{ position:"relative", zIndex:1, display:"flex", flexDirection:"column", alignItems:"center" } },
         h("div", { "aria-hidden":"true", className:"title-glow", style:{ position:"absolute", top:"46%", left:"50%", width:"128%", height:150, transform:"translate(-50%,-50%)", background:"radial-gradient(ellipse at center, rgba(232,192,106,.32) 0%, rgba(232,192,106,0) 68%)", pointerEvents:"none", zIndex:0 } }),
-        h("p", { className:"dd-title-kicker" }, "PUZZLE ROGUELIKE"),
+        h("p", { style:{ position:"relative", zIndex:1, fontSize:"clamp(0.58rem,1.9vw,0.72rem)", color:"#e8d8a8", letterSpacing:"0.18em", fontWeight:800, marginBottom:6, opacity:0.85, textShadow:"0 1px 2px #000" } }, "v" + APP_VERSION),
+        h("p", { style:{ position:"relative", zIndex:1, fontSize:"clamp(0.62rem,2vw,0.78rem)", color:"#c4d2d8", letterSpacing:"0.32em", marginBottom:8, textShadow:"0 1px 2px #000" } }, "PUZZLE × ROGUELIKE"),
         h("img", { src:"assets/logo_title.png", alt:"ドロップダンジョン", onClick: logoTap, draggable:false,
           style:{ position:"relative", zIndex:1, width:"min(100vw,430px)", height:"auto", margin:"-24% 0 -38%", cursor:"default", animation:"titleFloat 4.4s ease-in-out infinite" } }),
         h("p", { style:{ position:"relative", zIndex:1, fontSize:"clamp(0.72rem,2.5vw,0.95rem)", color:"#e8d8a8", letterSpacing:"0.42em", fontWeight:800, textShadow:"0 1px 3px #000", margin:"-4px 0 10px", paddingLeft:"0.42em" } }, "DROP DUNGEON")),
@@ -4796,7 +4797,7 @@ function DropBattle() {
           "data-press": 1, // iOSの長押しハイライト対策（委譲リスナーがtouchstartを止めてtouchendでclickする）
           onClick: () => { if (!loadGate) goSelect(); },
           className:"dd-start paper-btn",
-          style:{ color:"#3a2a16", border:"16px solid transparent", borderImageSource:'url("assets/ui_paper.png")', borderImageSlice:"180 fill", borderImageRepeat:"round", padding:"clamp(4px,1.2vw,8px) clamp(36px,9vw,54px)", fontSize:"clamp(1.02rem,3.1vw,1.18rem)", fontWeight:900, letterSpacing:"0.1em", filter:"drop-shadow(0 5px 3px rgba(0,0,0,.5))", fontFamily:"inherit" } }, h("span", {className:"dd-title-cta-label"}, "冒険に出る"), h("span", {className:"dd-cta-arrow", "aria-hidden":true}, "›")),
+          style:{ color:"#3a2a16", border:"16px solid transparent", borderImageSource:'url("assets/ui_paper.png")', borderImageSlice:"180 fill", borderImageRepeat:"round", padding:"clamp(4px,1.2vw,8px) clamp(36px,9vw,54px)", fontSize:"clamp(1.02rem,3.1vw,1.18rem)", fontWeight:900, letterSpacing:"0.1em", filter:"drop-shadow(0 5px 3px rgba(0,0,0,.5))", fontFamily:"inherit" } }, "冒険に出る"),
         // フッター: 各種リンク＋©表記（同期状態はアカウントモーダル内でのみ表示）
         h("div", { style:{ marginTop:14, display:"flex", flexDirection:"column", alignItems:"center", gap:6 } },
           h("div", { style:{ display:"flex", flexWrap:"wrap", justifyContent:"center", gap:"4px 12px", fontSize:"0.66rem", fontWeight:800 } },
@@ -4805,7 +4806,7 @@ function DropBattle() {
             h("button", { onClick: () => { setCredOpen(true); SFX.open(); }, style:FOOT_LINK }, "クレジット"),
             h("a", { href:"terms.html", target:"_blank", rel:"noopener", style:FOOT_LINK }, "利用規約"),
             h("a", { href:"privacy.html", target:"_blank", rel:"noopener", style:FOOT_LINK }, "プライバシー")),
-          h("p", { style:{ margin:0, fontSize:"0.6rem", color:"#7f7694", letterSpacing:"0.08em", textShadow:"0 1px 2px #000" } }, (TXC.copyright || "© 2026 HIKARU") + "  ·  v" + APP_VERSION))),
+          h("p", { style:{ margin:0, fontSize:"0.6rem", color:"#7f7694", letterSpacing:"0.08em", textShadow:"0 1px 2px #000" } }, TXC.copyright || "© 2026 HIKARU"))),
       // ===== 更新案内ウィンドウ：サーバーに新バージョンがあるとき =====
       updateVer && h("div", { className:"fade-in", style:{ position:"fixed", inset:0, zIndex:90, background:"rgba(8,4,14,.86)", display:"flex", alignItems:"center", justifyContent:"center", padding:"0 24px" } },
         h("div", { className:"pop-in rounded-2xl", style:{ maxWidth:320, width:"100%", background:"rgba(30,24,42,.98)", border:"2px solid #e8c06a", textAlign:"center", padding:"24px 22px", boxShadow:"0 10px 34px rgba(0,0,0,.6), 0 0 22px rgba(255,215,94,.4)" } },
@@ -4895,24 +4896,26 @@ function DropBattle() {
     const selMode = selModeMap[selView] === "ura" ? "ura" : "omote";     // このキャラで選んでいるモード
     const effMode = uraOpen && selMode === "ura" ? "ura" : "omote";      // 実際に開始するモード
     const URA_C = "#b06af0";                                             // 裏のテーマ色
-    return h("div", { className:"dd-select-screen", style:{ fontFamily:FONT, minHeight:"calc(100dvh - env(safe-area-inset-top) - env(safe-area-inset-bottom))", background:'#0d131a url("assets/bg_texture.jpg") repeat', backgroundSize:"512px", color:"#ece7f2", WebkitUserSelect:"none", userSelect:"none", padding:"clamp(12px,2.5vh,24px) 16px clamp(16px,3.5vh,30px)", display:"flex", flexDirection:"column" } },
+    return h("div", { className:"dd-classic-select", style:{ fontFamily:FONT, minHeight:"calc(100dvh - env(safe-area-inset-top) - env(safe-area-inset-bottom))", background:'#0d131a url("assets/bg_texture.jpg") repeat', backgroundSize:"512px", color:"#ece7f2", WebkitUserSelect:"none", userSelect:"none", padding:"clamp(12px,2.5vh,24px) 16px clamp(16px,3.5vh,30px)", display:"flex", flexDirection:"column" } },
       h("div", { style:{ maxWidth:440, margin:"0 auto", width:"100%", flex:1, display:"flex", flexDirection:"column" } },
-        h("div", { className:"dd-select-header flex items-center justify-between mb-1" },
+        h("div", { className:"flex items-center justify-between mb-1" },
           h("button", { onClick: () => { setStatus("title"); statusRef.current = "title"; SFX.tap(); }, className:"text-xs px-3 py-1.5 rounded-lg", style:{ background:"rgba(255,255,255,.1)", color:"#c9bfe0", border:"1px solid #443c58" } }, "◀ 戻る"),
           h("h2", { className:"font-bold", style:{ fontSize:"1.15rem", color:"#f2e6c8", textShadow:"0 2px 0 rgba(0,0,0,.5)" } }, "キャラクター選択"),
           h("span", { className:"text-[11px]", style:{ opacity:0.6 } }, "解放 ", unlocked.length, " / ", CHARS.length)),
         // ―― 上：選択中キャラのアップ＋横にスコア ――
-        h("div", { className:"dd-character-showcase", style:{ "--dd-character-accent":selOpen ? ch.color : "#544a6a" } },
+        h("div", { className:"dd-classic-showcase", style:{ flex:1, display:"flex", flexDirection:"row", alignItems:"flex-end", justifyContent:"center", position:"relative", minHeight:0, paddingTop:4, gap:"clamp(10px,4vw,22px)" } },
           // キャラの立ち位置はキャラ・解放状態によらず固定（ステージ幅を固定し、記録パネルも常に同じ幅を確保する）
-          h("div", { className:"dd-character-portrait" },
+          h("div", { className:"dd-classic-portrait", style:{ position:"relative", display:"flex", flexDirection:"column", alignItems:"center", width:"min(56vw,250px)", flexShrink:0 } },
             h("div", { style:{ position:"absolute", left:"50%", top:"54%", transform:"translate(-50%,-50%)", width:"min(62vw,300px)", height:"min(62vw,300px)", borderRadius:"50%", background:`radial-gradient(circle, ${selOpen ? ch.color : "#544a6a"}36 0%, transparent 62%)`, pointerEvents:"none" } }),
-            h("img", { key:"chimg" + selView, src:ch.img, alt:"", draggable:false, className:"dd-character-art", onError: e => { e.target.style.display = "none"; },
-              style:{ filter: selOpen ? "drop-shadow(0 4px 2px rgba(0,0,0,.42))" : "brightness(0) opacity(.85)" } }),
+            h("img", { key:"chimg" + selView, src:ch.img, alt:"", draggable:false, className:"fade-in", onError: e => { e.target.style.display = "none"; },
+              style:{ height:"clamp(150px,30vh,250px)", maxWidth:"62vw", objectFit:"contain", position:"relative",
+                filter: selOpen ? `drop-shadow(0 10px 18px rgba(0,0,0,.55)) drop-shadow(0 0 22px ${ch.color}44)` : "brightness(0) opacity(.85)",
+                animation: selOpen ? "breathA 3.4s ease-in-out infinite" : "none", transformOrigin:"bottom center" } }),
             h("div", { style:{ width:"min(48vw,210px)", height:12, borderRadius:"50%", background:"radial-gradient(ellipse, rgba(0,0,0,.5) 0%, transparent 70%)", marginTop:-5 } })),
           // ―― キャラ別スコア（そのキャラで出した最大値。上限や相手のガードは無視した値）。
           //    位置・サイズはキャラによらず固定: 常に描画して幅を確保（未解放はvisibility hidden）・行数も常に4行（裏未解放は「－」） ――
-          h("div", { key:"chstats" + selView, className:"dd-character-record", style:{ visibility: selOpen ? "visible" : "hidden" } },
-            h("span", { className:"dd-record-title" }, "記録"),
+          h("div", { key:"chstats" + selView, className:"dd-classic-record fade-in py-2.5", style:{ visibility: selOpen ? "visible" : "hidden", paddingLeft:6, paddingRight:6, border:"14px solid transparent", borderImageSource:'url("assets/ui_paper.png")', borderImageSlice:"180 fill", borderImageRepeat:"round", color:"#3a2a16", filter:"drop-shadow(0 3px 2px rgba(40,25,10,.45))", display:"flex", flexDirection:"column", gap:6, marginBottom:18, width:148, flexShrink:0 } },
+            h("span", { className:"text-[9px] font-bold text-center", style:{ color:"#5a4632", letterSpacing:"0.3em", borderBottom:"1px solid rgba(90,70,40,.4)", paddingBottom:3, paddingLeft:"0.3em" } }, "記録"),
             [
               // 到達 = 制覇済みなら「制覇 N回」、未制覇なら最深到達の「X章Y層」
               ["到達",
@@ -4927,16 +4930,16 @@ function DropBattle() {
               ["最大ダメージ", (charStats[selView] || {}).maxAtk || 0, "#b02a20", 1],
               ["最大ガード", (charStats[selView] || {}).maxDef || 0, "#2a5aa8", 1]
             ].map(([label, val, color, op]) => h("div", { key:label, className:"flex items-center", style:{ opacity: op } },
-              h("span", { className:"dd-record-label" }, label),
-              h("span", { className:"dd-record-value", style:{ "--dd-record-color":color } }, val))))),
+              h("span", { className:"text-[9px] flex-1", style:{ opacity:0.8, whiteSpace:"nowrap", marginRight:8 } }, label),
+              h("span", { className:"font-bold text-[11px]", style:{ color, fontVariantNumeric:"tabular-nums" } }, val))))),
         // ―― 中：名前と説明 ――
-        h("div", { key:"chinfo" + selView, className:"dd-character-info mt-2 mb-3", style:{ "--dd-character-accent":selOpen ? ch.color : "#443c58" } },
+        h("div", { key:"chinfo" + selView, className:"dd-classic-info fade-in rounded-2xl px-4 mt-2 mb-3 text-center", style:{ background:"rgba(24,19,34,.92)", border:`2px solid ${selOpen ? ch.color : "#443c58"}`, boxShadow:"0 3px 14px rgba(0,0,0,.4)", height:122, display:"flex", flexDirection:"column", justifyContent:"center" } },
           h("div", { className:"flex items-center justify-center gap-2 mb-0.5" },
-            h("span", { className:"dd-character-name font-bold", style:{ fontSize:"1.12rem", color: selOpen ? "#f0e4c8" : "#8a8296", textShadow:"0 1px 0 rgba(0,0,0,.5)" } }, selOpen ? ch.name : "？？？"),
+            h("span", { className:"font-bold", style:{ fontSize:"1.12rem", color: selOpen ? "#f0e4c8" : "#8a8296", textShadow:"0 1px 0 rgba(0,0,0,.5)" } }, selOpen ? ch.name : "？？？"),
             selOpen && h("span", { className:"text-[10px] px-1.5 py-0.5 rounded-md", style:{ background:"rgba(255,255,255,.08)", color:ch.color, border:`1px solid ${ch.color}` } }, ch.tag)),
           // 制覇チップ行は削除（記録パネルの「制覇 N回」で伝わるため。タイルのメダルは残す）
           selOpen
-            ? h("p", { className:"dd-character-description", style:{ opacity:0.95, lineHeight:1.65 } }, ch.desc)
+            ? h("p", { className:"text-[11px]", style:{ opacity:0.85, lineHeight:1.6 } }, ch.desc)
             : h("p", { className:"text-[11px]", style:{ color:"#c99", lineHeight:1.6 } }, "🔒 ", ch.unlock)),
         // ―― 下：キャラ一覧タイル ――
         // キャラが増えても1枚あたりを潰さずに済むよう、タイルは固定サイズ＋横スクロール。
@@ -4949,8 +4952,7 @@ function DropBattle() {
           const open = unlocked.includes(i);
           const sel = i === selView;
           return h("button", { key:i, onClick: () => { if (i !== selView) { setSelView(i); SFX.tap(); } },
-            ref: sel ? selTileRef : null,
-            className:"dd-character-tile", "aria-pressed":sel, "aria-label":open ? c.name : "未解放のキャラクター",
+            ref: sel ? selTileRef : null, "aria-pressed":sel, "aria-label":open ? c.name : "未解放のキャラクター",
             style:{ width:"clamp(48px,13vw,58px)", height:"clamp(54px,15vw,66px)", flexShrink:0, borderRadius:10, position:"relative", padding:3,
               background: sel ? "rgba(42,34,58,.98)" : "rgba(22,17,30,.92)",
               border: sel ? `2.5px solid ${open ? c.color : "#6f6880"}` : "2px solid #443c58",
@@ -4972,7 +4974,7 @@ function DropBattle() {
               fontSize:9, fontWeight:900, color:"#f4e8ff", textShadow:"0 1px 1px rgba(40,10,66,.8)" } }, "裏"));
         })),
         // ―― モード切替（表クリア済みキャラのみ裏を選べる。未解放でも領域は常に確保＝キャラ切替時のガタつき防止） ――
-        h("div", { className:"dd-mode-row flex gap-2 mb-2", "data-available":uraOpen ? "1" : "0", style:{ visibility: uraOpen ? "visible" : "hidden" } }, [
+        h("div", { className:"flex gap-2 mb-2", style:{ visibility: uraOpen ? "visible" : "hidden" } }, [
           ["omote", "表の冒険", "全3章", ch.color],
           ["ura", "裏の冒険", "全5章・高難度", URA_C]
         ].map(([m, label, sub, col]) => {
@@ -4985,7 +4987,7 @@ function DropBattle() {
         })),
         // ―― 決定ボタン ――
         h("button", { onClick: () => pickChar(selView, effMode), disabled: !selOpen,
-          className:"dd-primary-cta w-full rounded-2xl py-3 font-bold",
+          "data-character-start":"1", className:"w-full rounded-2xl py-3 font-bold",
           style: !selOpen
             ? { background:"rgba(255,255,255,.06)", border:"2px solid #443c58", borderRadius:"22px 7px 22px 7px", color:"#776f88", fontSize:"1.05rem", cursor:"default", fontFamily:"inherit" }
             : effMode === "ura"
@@ -5716,8 +5718,7 @@ function DropBattle() {
               "aria-label":(isWild ? "虹" : DROP_COLOR_NAME[cell.type] || "") + (norm ? "・" + norm.name : rgem ? "・" + rgem.glyph : "") + (cell.up ? "・強化" : ""),
               style:{ aspectRatio:"1 / 1", borderRadius:12,
                 "--dd-special-ring":it ? it.ring : "transparent",
-                background: isWild ? RAINBOW : d.c2,
-                "--dd-drop-top":d.c1, "--dd-drop-edge":d.c3,
+                background: isWild ? RAINBOW : `linear-gradient(180deg, ${d.c1} 0%, ${d.c2} 100%)`,
                 border:`2.5px solid ${isWild ? "#fff3cf" : d.c3}`,
                 animation: gHi ? "none" : "ddTileFall .23s cubic-bezier(.15,.7,.25,1)",
                 boxShadow: isClr ? "none"
@@ -5736,7 +5737,7 @@ function DropBattle() {
                  : rgem ? h("span", { key:"g", style:{ position:"absolute", inset:0, display:"flex", alignItems:"center", justifyContent:"center", fontSize:"1.5rem", fontWeight:900, lineHeight:1, color:"#3a2f52", textShadow:"0 0 2px #fff, 0 1px 1px rgba(255,255,255,.9)", pointerEvents:"none" } }, rgem.glyph)
                  : norm ? [h("img", { key:"m", src:norm.img, alt:norm.name, draggable:false, className:"mark-img", style:{ position:"absolute", left:"19%", top:"19%", width:"62%", height:"62%", objectFit:"contain", pointerEvents:"none", filter: isWild ? "drop-shadow(0 1px 2px rgba(0,0,0,.7))" : "drop-shadow(0 1px 2px rgba(0,0,0,.55))", animation:"none" } }),
                    cell.up && h("span", { key:"u", style:{ position:"absolute", top:"-4%", right:"2%", fontSize:"0.85rem", fontWeight:900, color:"#ffd54a", textShadow:"0 1px 2px #000, 0 0 2px #000", pointerEvents:"none" } }, "＋")]
-                 : h("span", { className:"dd-plain-shine", "aria-hidden":true }));
+                 : h("span", { style:{ width:"30%", height:"22%", borderRadius:"50%", background:"rgba(255,255,255,.30)", position:"absolute", top:"11%", left:"13%", pointerEvents:"none" } }));
           })));
 
   // ===== 宝箱パズル画面 =====
@@ -5769,9 +5770,9 @@ function DropBattle() {
     const routeTut = status === "map" && curNodeId == null && onboarding(); // 初回のルート選択チュートリアル
     // カード選択UI: 見えるのは次の選択肢（2〜3枚）だけの1手先読み
     const cardNodes = selIds.map(id => map.nodes.find(n => n.id === id)).filter(Boolean).sort((a, b) => a.row - b.row || a.col - b.col);
-    return h("div", { style: rootStyle, className:"dd-game-shell w-full flex justify-center px-3 py-2" },
+    return h("div", { style: rootStyle, className:"w-full flex justify-center px-3 py-2" },
       // スマホでは下に大きく余るため、画面全体を縦flexにしてマップパネルへ縦空間を配分する
-      h("div", { key:"scr-map", className:"dd-screen dd-map-screen w-full fade-in", style:{ maxWidth:440, display:"flex", flexDirection:"column", minHeight:"calc(100dvh - env(safe-area-inset-top) - env(safe-area-inset-bottom) - 16px)" } },
+      h("div", { key:"scr-map", className:"dd-classic-map dd-screen w-full fade-in", style:{ maxWidth:440, display:"flex", flexDirection:"column", minHeight:"calc(100dvh - env(safe-area-inset-top) - env(safe-area-inset-bottom) - 16px)" } },
         header,
         relicBarEl,
         h("div", { className:"flex items-center gap-2 rounded-xl px-3 py-1.5 mb-1", style:{ background:"rgba(30,24,42,.92)", border:"2px solid #3c5a48" } },
@@ -5783,13 +5784,11 @@ function DropBattle() {
               h("span", { className:"block", style:{ fontSize:"0.98rem", textShadow:"0 1px 2px #000" } }, "タップでルートを選んで進もう！"),
               h("span", { className:"block text-[11px] mt-0.5", style:{ color:"#8ce8b0" } }, "▼ 光っているカードをタップ"))
           : h("div", { className:"text-center text-xs mb-1 rounded-lg py-1 font-bold", style:{ background:"rgba(216,168,72,.12)", border:"1px solid rgba(216,168,72,.4)", color:"#e8c06a", letterSpacing:"0.1em" } }, curNodeId == null ? "▼ 出発しよう！" : "▼ 次に進む場所を選ぼう"),
-        h("div", { className:"dd-route-panel relative w-full mb-1", style:{ "--dd-route-art":`url("../../${MAP_BGS[act] || MAP_BGS[MAP_BGS.length-1]}")`, "--dd-route-y":Math.max(0,100-(progRow/(ROWS-1))*100)+"%", "--dd-route-accent":(mode === "ura" ? URA_MAP_GRAD : MAP_GRAD)[act] || MAP_GRAD[0] } },
-          h("div", { className:"dd-route-chapter" },
-            h("span", {className:"dd-route-kicker"}, mode === "ura" ? "裏の冒険" : "冒険", " ／ 第", act+1, "章"),
-            h("strong", null, actNameOf(mode,act)),
-            h("span", {className:"dd-route-floor"}, Math.min(ROWS,progRow+1), " / ", ROWS, " 層")),
+        h("div", { className:"relative w-full mb-1 px-2 pt-3 pb-2", style:{ flex:1, display:"flex", flexDirection:"column", border:"30px solid transparent", borderImageSource:'url("assets/ui_board.png")', borderImageSlice:"53 fill", borderImageRepeat:"round", filter:"drop-shadow(0 3px 0 rgba(10,8,16,.4))" } },
+          // 章ごとの色味は宝の地図紙への薄い乗算ティントで維持
+          h("div", { className:"absolute inset-0 pointer-events-none", style:{ background: (mode === "ura" ? URA_MAP_GRAD : MAP_GRAD)[act] || MAP_GRAD[0], opacity:.42, mixBlendMode:"multiply" } }),
           // 進行ドット: 左=出発 → 右=ボス。ミニキャラは「今から挑む層」に表示（突破済みの場所ではない）
-          h("div", { className:"dd-route-progress relative flex items-center justify-center" },
+          h("div", { className:"relative flex items-center justify-center" },
             Array.from({ length: ROWS }, (_, r) => {
               const passed = r < progRow, curHere = r === progRow;
               return h("div", { key:r, className:"flex items-center" },
@@ -5801,26 +5800,33 @@ function DropBattle() {
                     : h("div", { style:{ width:10, height:10, borderRadius:"50%", background: passed ? "#96dcaa" : "rgba(240,228,200,.35)", boxShadow:"0 1px 2px rgba(0,0,0,.4)" } }));
             })),
           // 行き先カード（次の選択肢のみ表示）: 残りの縦空間の中央に置く（内側の行はitems-stretchで等高を維持）
-          h("div", { className:"dd-route-options relative w-full", style:{ flex:1, display:"flex", alignItems:"center", justifyContent:"center", paddingTop:8, paddingBottom:8 } },
-            h("div", { className:"dd-route-cards w-full", "data-card-count":cardNodes.length },
+          h("div", { className:"relative w-full", style:{ flex:1, display:"flex", alignItems:"center", justifyContent:"center", paddingTop:8, paddingBottom:8 } },
+            h("div", { className:"dd-classic-route-cards w-full flex justify-center items-stretch", style:{ gap:12 } },
             cardNodes.map(n => {
               const meta = NODE_META[n.type];
               const isBoss = n.type === "boss";
               const imgSz = isBoss ? 78 : 64;
               return h("button", { key:n.id, "data-mapcard":n.id, "data-press":1, onClick: () => enterNode(n),
                 // filterはインラインでなくクラスで持つ（インラインだと:activeの押下反応が潰れる）
-                className:"dd-route-card relative flex flex-col items-center justify-center pop-in " + (routeTut ? "map-card-glow" : "map-card"), "data-route-type":n.type,
-                style:{ "--dd-card-accent":meta.color, cursor:"pointer" } },
+                className:"dd-classic-route-card relative flex flex-col items-center justify-center pop-in " + (routeTut ? "map-card-glow" : "map-card"),
+                style:{
+                  flex:"1 1 0", minWidth:0, maxWidth: cardNodes.length === 1 ? 220 : 172,
+                  padding:"14px 4px 10px",
+                  // 依頼書風のボロ紙(ComfyUI生成)。fill付きborder-imageで破れ縁ごと貼る
+                  border:"16px solid transparent",
+                  borderImageSource:'url("assets/ui_paper.png")', borderImageSlice:"180 fill", borderImageRepeat:"round",
+                  background:"none",
+                  cursor:"pointer"
+                } },
                 h("img", { src:meta.img, alt:meta.label, draggable:false, width:imgSz, height:imgSz,
                   className:"pointer-events-none",
                   style:{ width:imgSz, height:imgSz, maxWidth:imgSz, maxHeight:imgSz, objectFit:"contain", filter:"drop-shadow(0 2px 2px rgba(90,60,20,.4))" } }),
-                h("span", { className:"dd-route-card-copy pointer-events-none" },
-                  h("strong", null, meta.label),
-                  h("span", null, NODE_DESC[n.type])),
-                h("span", { className:"dd-route-chevron", "aria-hidden":true }, "›"));
+                h("span", { className:"font-bold pointer-events-none", style:{ marginTop:8, fontSize:"1.05rem", color:"#3a2a16" } }, meta.label),
+                h("span", { className:"text-[11px] pointer-events-none", style:{ marginTop:4, color:"#5a4632", lineHeight:1.4, minHeight:31 } }, NODE_DESC[n.type]));
             }))),
           // 章の地名（パネル下部の雰囲気づけ）
-          h("div", { className:"dd-route-footer" }, cardNodes.length > 1 ? "行き先を選択" : "タップして進む")),
+          h("div", { className:"relative text-center font-bold", style:{ fontSize:11, letterSpacing:"0.35em", paddingLeft:"0.35em", color:"rgba(240,228,200,.6)", textShadow:"0 1px 2px rgba(0,0,0,.5)" } },
+            actNameOf(mode, act))),
         overlays));
   }
 
