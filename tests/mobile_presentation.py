@@ -46,11 +46,13 @@ with sync_playwright() as p:
         page.locator(".dd-start").wait_for()
         screenshot(page, size, "01-title")
         page.locator(".dd-start").tap()
-        page.locator(".dd-primary-cta").wait_for()
-        inside_viewport(page, ".dd-character-showcase")
-        inside_viewport(page, ".dd-primary-cta", vertical=True)
+        page.locator("[data-character-start]").wait_for()
+        inside_viewport(page, ".dd-classic-showcase")
+        inside_viewport(page, ".dd-classic-portrait")
+        inside_viewport(page, ".dd-classic-record")
+        inside_viewport(page, "[data-character-start]", vertical=True)
         screenshot(page, size, "02-character")
-        page.locator(".dd-primary-cta").tap()
+        page.locator("[data-character-start]").tap()
         wait_status(page, "map")
         page.locator("[data-mapcard]").first.wait_for()
         page.locator("[data-actintro]").wait_for(state="hidden", timeout=8000)
@@ -91,8 +93,10 @@ with sync_playwright() as p:
         page.locator("[data-mapcard]").first.wait_for()
         screenshot(page, size, "07-route-after-reward")
         assert page.locator("[data-mapcard]").count() >= 1
-        for card in page.locator("[data-mapcard]").all():
-            assert card.bounding_box()["width"] >= 160
+        cards = [card.bounding_box() for card in page.locator("[data-mapcard]").all()]
+        assert all(b and b["width"] >= 42 and b["x"] >= -1 and b["x"] + b["width"] <= width + 1 for b in cards), cards
+        assert all(abs(b["y"] - cards[0]["y"]) < 3 for b in cards), "routes should be side by side"
+        assert page.locator(".dd-classic-route-cards").count() == 1
         assert not errors, (size, errors)
         print(f"PASS {size}: title, character, route, normal/special, preview, attack, victory, reward")
         page.close()
