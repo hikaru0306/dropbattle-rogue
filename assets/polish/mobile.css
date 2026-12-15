@@ -10,8 +10,6 @@
 .dd-hp > div:nth-child(2) { box-shadow: inset 0 1px 0 rgba(255,255,255,.2); }
 .dd-hp > span { font-variant-numeric: tabular-nums; }
 .dd-board { box-shadow: inset 0 0 0 1px rgba(232,192,106,.10), 0 3px 0 rgba(8,6,14,.35); }
-.dd-drop-mark { position: absolute; width: 57%; height: 57%; left: 21.5%; top: 21.5%; object-fit: contain; pointer-events: none; }
-.dd-drop[data-drop-state="idle"]::after { content: ""; position:absolute; inset:3px 3px auto; height:23%; border-radius:8px 8px 4px 4px; background:rgba(255,255,255,.12); pointer-events:none; }
 .dd-action[data-action-state="selected"]::after { content:""; position:absolute; inset:3px; border:1px solid rgba(255,240,203,.44); border-radius:11px 3px 11px 3px; pointer-events:none; }
 .dd-action > span { font-variant-numeric: tabular-nums; }
 .dd-start { min-height:58px; }
@@ -237,4 +235,57 @@ button:focus-visible:not([data-idx]) { outline:2px solid var(--dd-gold); outline
   .dd-boss-impact,.dd-gamble-result[data-win="1"]::before,.dd-resonance[data-success="1"]::before,.dd-action[data-skill-effect]::before { display:none; }
   .dd-reward-option { animation:none; }
   .dd-boss-die { animation-duration:.15s; }
+}
+
+/* v0.0.20: visual hierarchy and responsive controls.
+   Ordinary drops are plain. Only special stones have central symbols.
+   The thin inner ring remains visible even during the selection preview. */
+.dd-drop[data-drop-kind="special"]::after {
+  content:""; position:absolute; inset:2px; border:1.5px solid var(--dd-special-ring);
+  border-radius:7px; pointer-events:none;
+}
+.dd-drop[data-drop-kind="special"] .mark-img { width:66% !important; height:66% !important; left:17% !important; top:17% !important; }
+.dd-drop[data-drop-kind="normal"] { background-clip:padding-box; }
+.dd-drop[data-drop-state="selected"] { transition:transform .09s cubic-bezier(.2,.7,.3,1),opacity .12s ease,box-shadow .09s ease !important; }
+
+/* Integer-pixel translation keeps the existing nine-slice art intact.
+   Individual translate does not replace action drag's inline transform. */
+button:not([data-idx]) {
+  transition:translate .16s cubic-bezier(.18,.8,.3,1),filter .13s ease;
+  touch-action:manipulation;
+}
+button:not([data-idx]):not(:disabled).dd-ui-pressed,
+button:not([data-idx]):not(:disabled).pressing {
+  translate:0 3px;
+  transition-duration:.055s;
+}
+button:not([data-idx]):not(:disabled).dd-ui-pressed:not(.paper-btn):not(.map-card):not(.map-card-glow) {
+  filter:brightness(1.15);
+}
+button.dd-action { transition:translate .15s cubic-bezier(.18,.8,.3,1),background .18s ease,border-color .18s ease,opacity .18s ease,box-shadow .18s ease; }
+button.dd-action.dd-dragging { translate:0 0; filter:none; }
+.dd-action > img,.dd-reward-option > span:first-child > img,.map-card > img,.map-card-glow > img {
+  transition:scale .17s cubic-bezier(.2,.8,.3,1);
+}
+.dd-action.dd-ui-pressed:not(.dd-dragging) > img,.dd-reward-option.dd-ui-pressed > span:first-child > img,.map-card.pressing > img,.map-card-glow.pressing > img {
+  scale:.90; transition-duration:.055s;
+}
+.dd-action[data-action-state="selected"]::after { border-color:rgba(255,240,203,.72); }
+.dd-action[data-action-state="selected"]:not(.dd-dragging) > img { transform-origin:50% 70%; }
+@keyframes ddModalEnter {
+  0% { opacity:0; transform:translateY(14px); }
+  65% { opacity:1; transform:translateY(-1px); }
+  100% { opacity:1; transform:translateY(0); }
+}
+@keyframes ddScreenEnter { from { opacity:.48; } to { opacity:1; } }
+.pop-in:not(.map-card):not(.map-card-glow) { animation:ddModalEnter .23s cubic-bezier(.2,.75,.25,1); }
+.dd-screen { animation:ddScreenEnter .20s ease-out; }
+.dd-screen .dd-hud { animation:none; }
+@media (hover:hover) and (pointer:fine) {
+  button:not([data-idx]):not(:disabled):not(.dd-action):not(.paper-btn):not(.map-card):not(.map-card-glow):hover { filter:brightness(1.07); }
+}
+@media (prefers-reduced-motion:reduce) {
+  button:not([data-idx]),button.dd-action { transition-duration:0s; }
+  button:not([data-idx]):not(:disabled).dd-ui-pressed,button:not([data-idx]):not(:disabled).pressing { translate:none; }
+  .dd-screen,.pop-in:not(.map-card):not(.map-card-glow) { animation:none; }
 }

@@ -68,7 +68,7 @@ button{font-family:inherit;cursor:pointer;border:none;background:none;color:inhe
    沈み込みは整数pxのtranslateYのみ。scaleは使わない: border-image(紙/額縁)のボタンを
    小数倍率で縮小すると9スライスの継ぎ目に1pxの隙間が生じ、背景が細い四角の線として
    透けて見える（長押し中ずっと:activeが続くので線が出続ける）。整数移動なら起きない */
-button:active,button.pressing{filter:brightness(1.12);transform:translateY(1px)}
+button:not([data-idx]):not(.dd-action):active,button.pressing{filter:brightness(1.12)}
 /* マップのノードカード。filterをインラインではなくクラスで持たせることで、:activeの
    影/グロー＋brightness合成が（!important無しで）インラインに潰されず効くようにする */
 .map-card{filter:drop-shadow(0 4px 2px rgba(40,25,10,.45))}
@@ -139,7 +139,7 @@ button:active,button.pressing{filter:brightness(1.12);transform:translateY(1px)}
 /* .pressing はタイトルボタン専用: iOSでtouchstartをpreventDefaultすると:activeが付かないため、
    JS側で付け外しする押下クラス（見た目は:activeと同一） */
 /* scale(.96)は廃止: border-imageのスライス継ぎ目に線が出るため（button:activeのコメント参照） */
-.paper-btn:active,.paper-btn.pressing{transform:translateY(2px);filter:drop-shadow(0 2px 1px rgba(0,0,0,.45)) brightness(1.08) !important}
+.paper-btn:active,.paper-btn.pressing{filter:drop-shadow(0 2px 1px rgba(0,0,0,.45)) brightness(1.08) !important}
 /* ComfyUI生成の石×蔦フレーム（元素材assets/ui_frame.png）をパネルの額縁として重ねる。
    border-imageは使わない: iOS実機でこの額縁だけが描画されない不具合が続いたため
    （fill追加・translateZ(0)でも解消せず）、事前に8分割した小画像（assets/ui_frame_{tl,tr,bl,br,t,b,l,r}.png
@@ -248,7 +248,7 @@ button:active,button.pressing{filter:brightness(1.12);transform:translateY(1px)}
 .relic-scroll{overflow-x:auto;overflow-y:hidden;scrollbar-width:none;-ms-overflow-style:none;-webkit-overflow-scrolling:touch;overscroll-behavior-x:contain}
 .relic-scroll::-webkit-scrollbar{display:none}
 </style>
-<link rel="stylesheet" href="assets/polish/mobile.css?v=0.0.19" />
+<link rel="stylesheet" href="assets/polish/mobile.css?v=0.0.20" />
 </head>
 <body>
 <div id="root"></div>
@@ -356,10 +356,8 @@ const DROPS = {
   5: { c1:"#6fa8f3", c2:"#3f74d6", c3:"#1d3a78", glow:"#3f74d6" }
 };
 const JUNK = 4;
-// 色だけに頼らない基本ドロップの識別記号。特殊石のマークと虹石の意匠を優先する。
-const DROP_MARK = {0:"ruby",1:"sun",2:"moon",3:"leaf",5:"wave"};
 const DROP_COLOR_NAME = {0:"赤",1:"黄",2:"紫",3:"緑",4:"お邪魔",5:"青"};
-const APP_VERSION = "0.0.19"; // タイトル画面に表示する現在バージョン
+const APP_VERSION = "0.0.20"; // タイトル画面に表示する現在バージョン
 
 const ITEMS = {
   star: { mark:"★", img:"assets/mk_star.png", color:"#fff7d6", ring:"rgba(255,221,90,.95)", glowc:"#ffd54a" },
@@ -1455,6 +1453,34 @@ document.addEventListener("touchcancel", e => {
   const b = pressBtn(e);
   if (b) b.classList.remove("pressing");
 }, { passive: true });
+
+// ===== UIの押下フィードバック =====
+// ゲーム入力は既存のイベントに任せ、視覚状態だけを管理する。
+// data-press は上のiOS専用タッチ処理を併用。盤面は独自のプレビューを維持。
+(function installPressFeedback() {
+  let press = null;
+  const clear = () => {
+    if (press) press.el.classList.remove("dd-ui-pressed");
+    press = null;
+  };
+  document.addEventListener("pointerdown", e => {
+    if (e.isPrimary === false || e.button !== 0) return;
+    clear();
+    const el = e.target && e.target.closest && e.target.closest("button");
+    if (!el || el.disabled || el.hasAttribute("data-idx")) return;
+    press = { el, id:e.pointerId, x:e.clientX, y:e.clientY };
+    el.classList.add("dd-ui-pressed");
+  }, { capture:true, passive:true });
+  window.addEventListener("pointermove", e => {
+    if (!press || e.pointerId !== press.id) return;
+    if (Math.hypot(e.clientX-press.x,e.clientY-press.y) > 6) clear();
+  }, { passive:true });
+  const finish = e => { if (press && e.pointerId === press.id) clear(); };
+  window.addEventListener("pointerup", finish, { passive:true });
+  window.addEventListener("pointercancel", finish, { passive:true });
+  window.addEventListener("blur", clear);
+  document.addEventListener("visibilitychange", () => { if (document.hidden) clear(); });
+})();
 
 // ===== 画像プリロード =====
 // <img>は「初めて描画される瞬間」に取得が走るため、敵スプライトや予告アイコンが一拍遅れて出る。
@@ -3817,11 +3843,12 @@ function DropBattle() {
     };
     window.addEventListener("pointermove", move, { passive:false });
     window.addEventListener("pointerup", up);
-    window.addEventListener("pointercancel", up);
+    const cancel = () => { pressingRef.current = false; startGroupRef.current = null; setPreview(null); };
+    window.addEventListener("pointercancel", cancel);
     return () => {
       window.removeEventListener("pointermove", move);
       window.removeEventListener("pointerup", up);
-      window.removeEventListener("pointercancel", up);
+      window.removeEventListener("pointercancel", cancel);
     };
   }, []);
   const onDown = (e, idx) => {
@@ -3978,6 +4005,7 @@ function DropBattle() {
     }
   };
   const actDragStart = (e, key) => {
+    actClickBlockRef.current = false; // 前のドラッグでclickが合成されなかった場合も次のタップを受け付ける
     if (!canDragAct(key)) return;
     const row = actRowRef.current;
     if (!row) return;
@@ -4007,6 +4035,7 @@ function DropBattle() {
     actClickBlockRef.current = true;
     applyActOrder(d.from, d.to);
   };
+  const actDragCancel = () => { actDragRef.current = null; setActDrag(null); actClickBlockRef.current = false; };
   const actTap = fn => { // ボタンの onClick 共通ラッパ
     if (actClickBlockRef.current) { actClickBlockRef.current = false; return; }
     if (fn) fn();
@@ -5663,8 +5692,10 @@ function DropBattle() {
             return h("button", { key:cell.id, "data-idx":i, onPointerDown: e => onDown(e,i),
               className:"dd-drop relative rounded-xl",
               "data-drop-state":isClr ? "clearing" : gHi || isPrev ? "selected" : gDim ? "dimmed" : "idle",
+              "data-drop-kind":cell.type === JUNK ? "junk" : it ? "special" : isWild ? "wild" : "normal",
               "aria-label":(isWild ? "虹" : DROP_COLOR_NAME[cell.type] || "") + (norm ? "・" + norm.name : rgem ? "・" + rgem.glyph : "") + (cell.up ? "・強化" : ""),
               style:{ aspectRatio:"1 / 1", borderRadius:12,
+                "--dd-special-ring":it ? it.ring : "transparent",
                 background: isWild ? RAINBOW : `linear-gradient(180deg, ${d.c1} 0%, ${d.c2} 100%)`,
                 border:`2.5px solid ${isWild ? "#fff3cf" : d.c3}`,
                 animation: gHi ? "none" : "dropIn .26s ease",
@@ -5682,16 +5713,15 @@ function DropBattle() {
               wildFx.has(i) && h("span", { key:"wb", className:"wild-burst" }), // 虹の賭け: 変換の瞬間のバースト
               cell.type === JUNK ? h("img", { src:"assets/mk_skull.png", alt:"", draggable:false, className:"mark-img", style:{ position:"absolute", left:"22%", top:"22%", width:"56%", height:"56%", objectFit:"contain", pointerEvents:"none", opacity:0.92, filter:"drop-shadow(0 1px 1px rgba(0,0,0,.5))" } })
                  : rgem ? h("span", { key:"g", style:{ position:"absolute", inset:0, display:"flex", alignItems:"center", justifyContent:"center", fontSize:"1.5rem", fontWeight:900, lineHeight:1, color:"#3a2f52", textShadow:"0 0 2px #fff, 0 1px 1px rgba(255,255,255,.9)", pointerEvents:"none" } }, rgem.glyph)
-                 : norm ? [h("img", { key:"m", src:norm.img, alt:norm.name, draggable:false, className:"mark-img", style:{ position:"absolute", left:"19%", top:"19%", width:"62%", height:"62%", objectFit:"contain", pointerEvents:"none", filter: isWild ? "drop-shadow(0 1px 2px rgba(0,0,0,.7))" : "drop-shadow(0 1px 2px rgba(0,0,0,.55))", animation:"markPulse 1.6s ease-in-out infinite" } }),
+                 : norm ? [h("img", { key:"m", src:norm.img, alt:norm.name, draggable:false, className:"mark-img", style:{ position:"absolute", left:"19%", top:"19%", width:"62%", height:"62%", objectFit:"contain", pointerEvents:"none", filter: isWild ? "drop-shadow(0 1px 2px rgba(0,0,0,.7))" : "drop-shadow(0 1px 2px rgba(0,0,0,.55))", animation:"none" } }),
                    cell.up && h("span", { key:"u", style:{ position:"absolute", top:"-4%", right:"2%", fontSize:"0.85rem", fontWeight:900, color:"#ffd54a", textShadow:"0 1px 2px #000, 0 0 2px #000", pointerEvents:"none" } }, "＋")]
-                 : !isWild && DROP_MARK[cell.type] ? h("img", { src:"assets/polish/drop-" + DROP_MARK[cell.type] + ".svg", alt:"", draggable:false, className:"dd-drop-mark" })
                  : h("span", { style:{ width:"30%", height:"22%", borderRadius:"50%", background:"rgba(255,255,255,.30)", position:"absolute", top:"11%", left:"13%", pointerEvents:"none" } }));
           })));
 
   // ===== 宝箱パズル画面 =====
   if (status === "puzzle" && puzzle) {
     return h("div", { style: rootStyle, className:"w-full flex justify-center px-3 py-2" },
-      h("div", { key:"scr-puzzle", className:"w-full fade-in", style:{ maxWidth:440 } },
+      h("div", { key:"scr-puzzle", className:"dd-screen w-full fade-in", style:{ maxWidth:440 } },
         header,
         h("div", { className:"rounded-2xl px-3 py-2 mb-1 text-center", style:{ background:"rgba(30,24,42,.92)", border:"2px solid #8a6f3c" } },
           h("div", { className:"flex items-center justify-center gap-2 font-bold", style:{ color:"#ffd95c", fontSize:"1.02rem" } }, Ic("assets/node_treasure.png", 20), "不思議な宝箱"),
@@ -5720,7 +5750,7 @@ function DropBattle() {
     const cardNodes = selIds.map(id => map.nodes.find(n => n.id === id)).filter(Boolean).sort((a, b) => a.row - b.row || a.col - b.col);
     return h("div", { style: rootStyle, className:"w-full flex justify-center px-3 py-2" },
       // スマホでは下に大きく余るため、画面全体を縦flexにしてマップパネルへ縦空間を配分する
-      h("div", { key:"scr-map", className:"w-full fade-in", style:{ maxWidth:440, display:"flex", flexDirection:"column", minHeight:"calc(100dvh - env(safe-area-inset-top) - env(safe-area-inset-bottom) - 16px)" } },
+      h("div", { key:"scr-map", className:"dd-screen w-full fade-in", style:{ maxWidth:440, display:"flex", flexDirection:"column", minHeight:"calc(100dvh - env(safe-area-inset-top) - env(safe-area-inset-bottom) - 16px)" } },
         header,
         relicBarEl,
         h("div", { className:"flex items-center gap-2 rounded-xl px-3 py-1.5 mb-1", style:{ background:"rgba(30,24,42,.92)", border:"2px solid #3c5a48" } },
@@ -5781,7 +5811,7 @@ function DropBattle() {
   // ===== バトル画面 =====
   const heroAnim = anims.hero;
   return h("div", { style: rootStyle, className:"w-full flex justify-center px-3 py-2" },
-    h("div", { key:"scr-battle", className:"w-full fade-in", style:{ maxWidth:440 } },
+    h("div", { key:"scr-battle", className:"dd-screen w-full fade-in", style:{ maxWidth:440 } },
       header,
       relicBarEl,
       // 戦闘シーン
@@ -6114,10 +6144,10 @@ function DropBattle() {
           };
           return h("button", { key, ...dragProps,
             onPointerUp: actDragEnd,
-            onPointerCancel: actDragEnd,
+            onPointerCancel: actDragCancel,
             onClick: () => actTap(skillTap),
             disabled:isUsed,
-            className:"dd-action act-h relative rounded-xl flex flex-col items-center justify-center overflow-hidden",
+            className:"dd-action act-h relative rounded-xl flex flex-col items-center justify-center overflow-hidden" + (actDrag && actDrag.key === key ? " dd-dragging" : ""),
             "data-action-state":isUsed ? "used" : isSel ? "selected" : "idle",
             "data-skill":curSkill,
             style:{ touchAction:"none", borderRadius:"16px 6px 16px 6px", background: isUsed ? "rgba(14,11,20,.85)" : isSel ? "rgba(255,255,255,.06)" : "rgba(30,24,42,.92)",
@@ -6209,10 +6239,10 @@ function DropBattle() {
         const disabledBtn = isUsed || gWarn || gClear || (gDef && key !== "def") || (ctut && ctut.step !== "done");
         return h("button", { key, ...dragProps,
           onPointerUp: actDragEnd,   // タップでは選択しない（順番はドラッグで入れ替える）
-          onPointerCancel: actDragEnd,
+          onPointerCancel: actDragCancel,
           onClick: () => actTap(null),
           disabled:disabledBtn,
-          className:"dd-action act-h relative rounded-xl flex flex-col items-center justify-center overflow-hidden",
+          className:"dd-action act-h relative rounded-xl flex flex-col items-center justify-center overflow-hidden" + (actDrag && actDrag.key === key ? " dd-dragging" : ""),
             "data-action-state":isUsed ? "used" : isSel ? "selected" : "idle",
           "data-skill-effect":litBuff ? "buff" : litStore ? "store" : rAn && rAn.stage === 2 ? "resonate" : undefined,
           style:{
